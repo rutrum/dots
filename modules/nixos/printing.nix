@@ -21,9 +21,17 @@
     ];
   };
 
-  #services.avahi = {
-  #  enabled = true;
-  #  nssmdns = true;
-  #  openFirewall = true;
-  #};
+  # Scanning via SANE. The HP ENVY 5000 is a driverless eSCL/AirScan device.
+  #
+  # The in-tree `escl` backend is unreliable with this printer: discovery is
+  # intermittent, the firmware rejects jobs with HTTP 409 "Input Settings
+  # Mismatch", and it has even been seen dumping the printer's embedded web
+  # server HTML into SANE device output. sane-airscan's `airscan` backend
+  # talks to the same eSCL endpoint but handles the HP quirks correctly, so we
+  # pull it in and disable the built-in escl backend.
+  hardware.sane = {
+    enable = true;
+    extraBackends = [pkgs.sane-airscan];
+    disabledDefaultBackends = ["escl"];
+  };
 }

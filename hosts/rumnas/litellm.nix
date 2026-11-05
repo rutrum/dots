@@ -28,16 +28,6 @@ in {
           };
         }
         {
-          # Winnow-E4B — Gemma 4 E4B fine-tune for typed decisions, served by
-          # the rumnas GPUs. Small, fast, classification/decision-shaped work.
-          model_name = "winnow-e4b";
-          litellm_params = {
-            model = "openai/winnow-e4b";
-            api_base = "http://local-ai.rum.internal:8089/v1";
-            api_key = "local-ai-dummy-key"; # local-ai does not authenticate
-          };
-        }
-        {
           # rumtower's RTX 4070 instance of Gemma 4 12B (128K single-slot
           # context, all-GPU, ~105 tok/s). Same weights as the fleet default
           # above, but pinned to the tower and *discoverable* (the rumtower/*
@@ -46,7 +36,7 @@ in {
           model_name = "rumtower/gemma-4-12b-it-qat-q4_0";
           litellm_params = {
             model = "openai/gemma-4-12b-it-qat-q4_0";
-            api_base = "http://rumtower.local-ai.rum.internal:8089/v1";
+            api_base = "http://rumtower.local-ai.rum.internal/v1";
             api_key = "local-ai-dummy-key"; # local-ai does not authenticate
           };
         }
@@ -59,7 +49,7 @@ in {
           model_name = "rumtower/*";
           litellm_params = {
             model = "openai/*";
-            api_base = "http://rumtower.local-ai.rum.internal:8089/v1";
+            api_base = "http://rumtower.local-ai.rum.internal/v1";
             api_key = "local-ai-dummy-key"; # local-ai does not authenticate
           };
           model_info = {
@@ -96,12 +86,43 @@ in {
       general_settings = {
         # Required to authenticate /chat/completions against the proxy
         master_key = "os.environ/MASTER_KEY";
+
+        # SystemOne/decisions models (e.g. kev-0.8b-vllm-cpp) are not chat
+        # models, so they are not model_list entries. LiteLLM has no decisions
+        # API, so proxy LocalAI's native endpoint through a pass-through route.
+        # Clients POST http://litellm.rum.internal/v1/decisions with an
+        # OpenAI-Decisions body (input + questions[]); systemone-shaped calls go
+        # to /v1/systemone. See hosts/rumnas/local-ai.nix for the CPU vllm-cpp
+        # backend that serves them.
+        pass_through_endpoints = [
+          {
+            path = "/v1/decisions";
+            target = "http://local-ai.rum.internal:8089/v1/decisions";
+            include_subpath = true;
+            methods = ["POST"];
+          }
+          {
+            path = "/v1/systemone";
+            target = "http://local-ai.rum.internal:8089/v1/systemone";
+            include_subpath = true;
+            methods = ["POST"];
+          }
+        ];
       };
 
       # Drop parameters the upstream provider doesn't support (e.g. pi sends
       # reasoning_effort, which local-ai's OpenAI-compatible API rejects).
       litellm_settings = {
         drop_params = true;
+
+        # If rumtower is powered off (or its Gemma is unloaded for gaming),
+        # fall back to the fleet default that rumnas always serves, so Hermes
+        # degrades in speed rather than failing outright.
+        fallbacks = [
+          {
+            "rumtower/gemma-4-12b-it-qat-q4_0" = ["gemma-4-12b-it-qat-q4_0"];
+          }
+        ];
       };
 
       # Langfuse tracing is deferred
