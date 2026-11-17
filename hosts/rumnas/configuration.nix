@@ -27,6 +27,7 @@
     ./paperless.nix
     ./forgejo.nix
     ./joplin.nix
+    ./vikunja.nix
     ./acme.nix
 
     # monitoring

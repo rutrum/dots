@@ -202,6 +202,13 @@
         {
           Libraries = [
             {
+              Vikunja = {
+                icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/vikunja.webp";
+                href = "http://vikunja.rum.internal";
+                description = "Task manager";
+              };
+            }
+            {
               Immich = {
                 icon = "immich";
                 href = "http://immich.rum.internal";

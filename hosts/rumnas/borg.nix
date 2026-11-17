@@ -53,6 +53,10 @@ in {
         "/var/lib/containers/storage/volumes/joplin-data/_data"
         "/mnt/raid/backups/forgejo"
         "/mnt/raid/backups/joplin"
+        # Vikunja: DB dump + attachment snapshot, produced by
+        # vikunja-db-dump.service (see hosts/rumnas/vikunja.nix), which is
+        # pulled into this job's transaction via the requires/after below.
+        "/mnt/raid/backups/vikunja"
         "/mnt/raid/immich/library"
         "/mnt/raid/immich/upload"
         "/mnt/raid/immich/profile"
@@ -72,6 +76,13 @@ in {
         passCommand = "cat ${secrets."borg/rumnas_borgbase_passphrase".path}";
       };
     };
+  };
+
+  # Run the vikunja dump inside the borg transaction so a fresh backup state
+  # always exists before the archive is written.
+  systemd.services.borgbackup-job-cloud-borgbase = {
+    after = ["vikunja-db-dump.service"];
+    requires = ["vikunja-db-dump.service"];
   };
 
   # Grant CAP_DAC_READ_SEARCH to borg backup services

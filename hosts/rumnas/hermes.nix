@@ -141,6 +141,17 @@ in {
         host = "127.0.0.1";
         port = 8642;
       };
+
+      # Vikunja task management via its built-in MCP server (Vikunja 2.7+).
+      # The token is created in the Vikunja web UI (Settings -> MCP) and stored
+      # in the hermes/env sops secret; hermes substitutes ${VIKUNJA_MCP_TOKEN} in
+      # headers at connect time from its environment files.
+      mcp_servers.vikunja = {
+        url = "http://vikunja.rum.internal/api/v2/mcp";
+        headers = {
+          Authorization = "Bearer \${VIKUNJA_MCP_TOKEN}";
+        };
+      };
     };
 
     environmentFiles = [config.sops.secrets."hermes/env".path];
