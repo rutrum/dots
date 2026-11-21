@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  flake,
   inputs,
   ...
 }: let
@@ -156,7 +157,12 @@ in {
 
     environmentFiles = [config.sops.secrets."hermes/env".path];
 
-    extraPackages = [pkgs.uv];
+    # `vja` comes from packages/vja.nix (a real derivation, not a uvx wrapper),
+    # so the agent finds it on PATH instead of falling back to `uvx vja`.
+    extraPackages = [
+      pkgs.uv
+      flake.packages.${pkgs.system}.vja
+    ];
 
     addToSystemPackages = true;
   };
@@ -182,6 +188,17 @@ in {
       dir = "${hermes-base}/share/hermes-agent";
     };
   };
+
+  # Hermes' model is single-user: HERMES_HOME belongs to whoever runs *and*
+  # edits the agent, and skill files/dirs it writes are umask-derived (0666/0777
+  # & ~umask) — the agent's own unit already sets UMask=0007 for exactly that
+  # reason. The WebUI module hardcodes UMask=0077 instead, so anything it
+  # created in HERMES_HOME came out drwx--S--- / -rw------- and blocked the rest
+  # of the hermes group. Align it with the agent. (Hermes' mkstemp-based atomic
+  # writes stay 0600 by design — secret-safety in utils._atomic_write — but those
+  # are internal bookkeeping files nobody edits, not skills.)
+  systemd.services.hermes-webui.serviceConfig.UMask = lib.mkForce "0007";
+  systemd.services.hermes-dashboard.serviceConfig.UMask = lib.mkForce "0007";
 
   systemd.services.hermes-dashboard = {
     description = "Hermes Agent Web Dashboard";
