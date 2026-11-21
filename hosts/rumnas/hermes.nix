@@ -157,10 +157,23 @@ in {
 
     environmentFiles = [config.sops.secrets."hermes/env".path];
 
-    # `vja` comes from packages/vja.nix (a real derivation, not a uvx wrapper),
-    # so the agent finds it on PATH instead of falling back to `uvx vja`.
+    # The agent's PATH is built by the module and never includes the system
+    # profile, so systemPackages alone wouldn't reach it. The hermes wrapper
+    # already puts rg, node/npm, git, ssh and ffmpeg on the runtime PATH; the
+    # module supplies coreutils, find, grep, sed, git and systemd. These fill in
+    # the rest of the everyday CLI set.
     extraPackages = [
       pkgs.uv
+      pkgs.jq
+      pkgs.curl
+      pkgs.gawk
+      pkgs.diffutils
+      pkgs.file
+      pkgs.gnutar
+      pkgs.gzip
+      pkgs.unzip
+      pkgs.procps
+      pkgs.duckdb
       flake.packages.${pkgs.system}.vja
     ];
 

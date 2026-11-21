@@ -141,6 +141,9 @@
       # nix
       nix-tree # look at nix package dependencies
 
+      # vikunja
+      flake.packages.${pkgs.system}.vja
+
       # fonts
       nerd-fonts.iosevka
       nerd-fonts.iosevka-term
