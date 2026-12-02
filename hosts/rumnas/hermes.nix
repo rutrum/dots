@@ -17,6 +17,12 @@ in {
     enable = true;
     package = hermes-base;
 
+    # web-ddgs is the only keyless web-search provider we keep, but its
+    # `ddgs` package is an optional extra the sealed nix venv does not
+    # ship. Without it the provider fails to register and web_search /
+    # web_extract silently vanish from the tool list.
+    extraDependencyGroups = ["ddgs"];
+
     settings = {
       providers.litellm = {
         base_url = "http://litellm.rum.internal/v1";
@@ -36,11 +42,17 @@ in {
       # Keep this in step with model.context_length above.
       auxiliary.compression.context_length = 128000;
       terminal.backend = "local";
-      # Explicit toolsets instead of "all": every toolset's JSON schema rides
-      # along on every API call, and the 12B model pays for it in attention and
-      # prefill (measured 10,251 prompt tokens for a trivial one-turn chat with
-      # "all"). Keep the home-assistant essentials; coding/coding-adjacent
-      # toolsets (delegation, clarify, vision, process_manage) are pi-work.
+      # The webui resolves its tools via _get_platform_tools(cfg, "cli") -- the
+      # GLOBAL toolsets key is decorative for that path. With no saved
+      # platform_toolsets.cli, it falls back to the platform default composite
+      # ("hermes-cli": the full core incl. delegation/clarify/vision), so the
+      # real control point is platform_toolsets.cli. Explicit minimal set:
+      # every toolset's JSON schema rides on every API call and the 12B model
+      # pays for it in attention and prefill (measured 10,251 prompt tokens
+      # for a trivial one-turn chat with the default set).
+      platform_toolsets.cli = ["file" "terminal" "web" "memory" "session_search" "skills"];
+      # Legacy/global surface default (kanban opt-in reads this); keep in step
+      # with the cli platform list.
       toolsets = ["file" "terminal" "web" "memory" "session_search" "skills"];
 
       # --- Token budget (hermes-optimization-guide ch. 05) ---
@@ -213,16 +225,11 @@ in {
         port = 8642;
       };
 
-      # Vikunja task management via its built-in MCP server (Vikunja 2.7+).
-      # The token is created in the Vikunja web UI (Settings -> MCP) and stored
-      # in the hermes/env sops secret; hermes substitutes ${VIKUNJA_MCP_TOKEN} in
-      # headers at connect time from its environment files.
-      mcp_servers.vikunja = {
-        url = "http://vikunja.rum.internal/api/v2/mcp";
-        headers = {
-          Authorization = "Bearer \${VIKUNJA_MCP_TOKEN}";
-        };
-      };
+      # Vikunja MCP server removed: its tools rode along on every API call
+      # (the "(unknown)" bucket in hermes prompt-size) and the gateway polled
+      # it every ~30-60s. Re-add via settings.mcp_servers if task management
+      # comes back. The VIKUNJA_MCP_TOKEN entry in secrets/hermes-env can be
+      # dropped by the user at leisure.
     };
 
     environmentFiles = [config.sops.secrets."hermes/env".path];

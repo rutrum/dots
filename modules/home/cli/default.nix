@@ -10,12 +10,12 @@
     ./neovim.nix
     ./git.nix
     ./agents.nix
+    ./yazi.nix
   ];
 
   catppuccin = {
     btop.enable = true;
     #eza.enable = true;
-    yazi.enable = true;
     zellij.enable = true;
   };
 
@@ -71,23 +71,6 @@
       enableBashIntegration = true;
       enableFishIntegration = true;
     };
-
-    yazi = {
-      enable = true;
-      shellWrapperName = "yy";
-
-      enableFishIntegration = true;
-      enableBashIntegration = true;
-
-      settings = {
-        manager = {
-          ratio = [1 3 4];
-        };
-        preview = {
-          wrape = "yes";
-        };
-      };
-    };
   };
 
   home.packages = with pkgs; [
@@ -100,7 +83,8 @@
     # file system
     gdu # tui to explore directory sizes
     tree
-    ueberzugpp # for yazi terminal image previews
+    # (ueberzugpp removed: yazi renders images itself, and alacritty falls
+    # back to built-in chafa art anyway, so it was never used)
     fd
 
     # RIIR

@@ -26,35 +26,31 @@
         vlc
         anki-bin
         sxiv
-        rxvt-unicode
       ];
 
-      catppuccin.alacritty.enable = true;
-      programs.alacritty = {
+      catppuccin.kitty.enable = true;
+      programs.kitty = {
         enable = true;
+        font = {
+          name = "Iosevka Nerd Font";
+          size = 11.5;
+        };
         settings = {
-          window = {
-            opacity = 0.85;
-            padding.x = 24;
-            padding.y = 24;
-          };
-          font = {
-            normal.family = "Iosevka Nerd Font";
-          };
-          keyboard.bindings = [
-            {
-              key = "I";
-              mods = "Alt";
-              action = "IncreaseFontSize";
-            }
-            {
-              key = "U";
-              mods = "Alt";
-              action = "DecreaseFontSize";
-            }
-          ];
+          background_opacity = 0.85;
+          window_padding_width = 12;
+          confirm_os_window_close = 0;
+          # show >= as two glyphs, not the combined ligature
+          disable_ligatures = "always";
         };
       };
+
+      # make kitty the default terminal for tools honoring the
+      # xdg-terminal-exec spec, and the terminal:// scheme
+      xdg.terminal-exec = {
+        enable = true;
+        settings.default = ["kitty.desktop"];
+      };
+      xdg.mimeApps.defaultApplications."x-scheme-handler/terminal" = "kitty.desktop";
     }
 
     # gaming module
