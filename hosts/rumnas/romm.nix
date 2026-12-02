@@ -3,12 +3,14 @@
   pkgs,
   inputs,
   ...
-}: let
+}:
+let
   db-name = "romm";
   db-user = "romm-user";
   db-pass = "12hbefjk3df2jkl3kdf";
   secrets = config.sops.secrets;
-in {
+in
+{
   services.caddyProxy.services.romm.port = 8087;
 
   sops.secrets = {
@@ -21,7 +23,7 @@ in {
   virtualisation.oci-containers.containers = {
     romm = {
       image = "rommapp/romm:5.4.1";
-      ports = ["127.0.0.1:8087:8080"]; # loopback-only: Caddy proxies to it
+      ports = [ "127.0.0.1:8087:8080" ]; # loopback-only: Caddy proxies to it
       volumes = [
         "/mnt/raid/homes/rutrum/romm/library:/romm/library"
         "/mnt/raid/homes/rutrum/romm/assets:/romm/assets"
@@ -41,13 +43,13 @@ in {
       environmentFiles = [
         "${secrets."romm/env".path}"
       ];
-      dependsOn = ["romm-db"];
+      dependsOn = [ "romm-db" ];
       autoStart = true;
-      networks = ["romm"];
+      networks = [ "romm" ];
     };
     romm-db = {
       image = "library/mariadb:12.1.2-ubi"; # official docker images use "library/"
-      volumes = ["romm-db:/var/lib/mysql"];
+      volumes = [ "romm-db:/var/lib/mysql" ];
       autoStart = true;
       environment = {
         MARIADB_ROOT_PASSWORD = "password";
@@ -55,7 +57,7 @@ in {
         MARIADB_USER = db-user;
         MARIADB_PASSWORD = db-pass;
       };
-      networks = ["romm"];
+      networks = [ "romm" ];
     };
   };
 }

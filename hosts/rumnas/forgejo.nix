@@ -1,10 +1,12 @@
-{config, ...}: let
+{ config, ... }:
+let
   secrets = config.sops.secrets;
-in {
+in
+{
   services.caddyProxy.services.forgejo.port = 3333;
 
   services.postgresql = {
-    ensureDatabases = ["forgejo"];
+    ensureDatabases = [ "forgejo" ];
     ensureUsers = [
       {
         name = "forgejo";
@@ -50,5 +52,5 @@ in {
     };
   };
 
-  networking.firewall.allowedTCPPorts = [2222];
+  networking.firewall.allowedTCPPorts = [ 2222 ];
 }

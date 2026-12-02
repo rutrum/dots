@@ -5,7 +5,8 @@
   inputs,
   perSystem,
   ...
-}: {
+}:
+{
   imports = [
     inputs.self.homeModules.rutrum
   ];
@@ -42,7 +43,7 @@
     # nixpkgs' default `electron` is built from Chromium source. Use the
     # prebuilt binary so a rebuild doesn't compile Chromium from scratch.
     # Keep the major version in sync with pkgs.electron.
-    (affine.override {electron = pkgs.electron_43-bin;})
+    (affine.override { electron = pkgs.electron_43-bin; })
 
     forgejo-cli
 
@@ -58,7 +59,7 @@
 
     # office
     # see note above re: prebuilt electron
-    (drawio.override {electron = pkgs.electron_43-bin;})
+    (drawio.override { electron = pkgs.electron_43-bin; })
     libreoffice
 
     # video production

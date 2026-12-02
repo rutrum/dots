@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: let
+}:
+let
   # Joplin Server: official container + native PostgreSQL (option 2).
   #
   # Item storage lives in the podman volume `joplin-data` rather than a bind
@@ -15,7 +16,8 @@
   backupDir = "/mnt/raid/backups/joplin";
   serverVersion = "3.7.2"; # keep the minor in lockstep with joplin-desktop
   secrets = config.sops.secrets;
-in {
+in
+{
   # joplin.rum.internal -> 127.0.0.1:22300
   services.caddyProxy.services.joplin.port = 22300;
 
@@ -23,7 +25,7 @@ in {
   # The role gets a password over TCP; the default pg_hba already allows
   # `host all all 127.0.0.1/32 md5`.
   services.postgresql = {
-    ensureDatabases = ["joplin"];
+    ensureDatabases = [ "joplin" ];
     ensureUsers = [
       {
         name = "joplin";
@@ -48,10 +50,13 @@ in {
   # the role. Keeps the plaintext out of the world-readable Nix store.
   systemd.services.joplin-db-password = {
     description = "Set the Joplin PostgreSQL role password";
-    after = ["postgresql-setup.service"];
-    requires = ["postgresql-setup.service"];
-    wantedBy = ["multi-user.target"];
-    path = [pkgs.coreutils config.services.postgresql.package];
+    after = [ "postgresql-setup.service" ];
+    requires = [ "postgresql-setup.service" ];
+    wantedBy = [ "multi-user.target" ];
+    path = [
+      pkgs.coreutils
+      config.services.postgresql.package
+    ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -73,7 +78,7 @@ in {
   # 127.0.0.1; no published ports (Caddy proxies to localhost:22300).
   virtualisation.oci-containers.containers.joplin-server = {
     image = "docker.io/joplin/server:${serverVersion}";
-    extraOptions = ["--network=host"];
+    extraOptions = [ "--network=host" ];
     environment = {
       # Public HTTPS endpoint served by Caddy with the internal wildcard
       # certificate (joplin.internal.rutrum.net -> localhost:22300). iOS
@@ -93,22 +98,22 @@ in {
       RUNNING_IN_DOCKER = "0";
       STORAGE_DRIVER = "Type=Filesystem; Path=/var/lib/joplin-server/storage";
     };
-    environmentFiles = [config.sops.templates."joplin.env".path];
-    volumes = ["${backVolume}:/var/lib/joplin-server"];
+    environmentFiles = [ config.sops.templates."joplin.env".path ];
+    volumes = [ "${backVolume}:/var/lib/joplin-server" ];
     autoStart = true;
   };
 
   # Make sure the role password exists before the container starts.
   systemd.services.podman-joplin-server = {
-    after = ["joplin-db-password.service"];
-    requires = ["joplin-db-password.service"];
+    after = [ "joplin-db-password.service" ];
+    requires = [ "joplin-db-password.service" ];
   };
 
   # Daily logical dump for backups. (Filesystem item storage lives in the
   # podman volume and is backed up from there; see borg.nix.)
   services.postgresqlBackup = {
     enable = true;
-    databases = ["joplin"];
+    databases = [ "joplin" ];
     location = backupDir;
     compression = "zstd";
   };

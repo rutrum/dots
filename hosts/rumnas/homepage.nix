@@ -3,7 +3,8 @@
   config,
   lib,
   ...
-}: {
+}:
+{
   config = {
     services.homepage-dashboard = {
       enable = true;

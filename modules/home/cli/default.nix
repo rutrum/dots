@@ -3,7 +3,8 @@
   config,
   pkgs-unstable,
   ...
-}: {
+}:
+{
   imports = [
     ./shell.nix
     ./starship.nix

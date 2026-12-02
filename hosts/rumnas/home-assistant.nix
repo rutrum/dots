@@ -3,7 +3,8 @@
   config,
   inputs,
   ...
-}: let
+}:
+let
   httpConfig = pkgs.writeText "http.yaml" ''
     http:
       use_x_forwarded_for: true
@@ -11,7 +12,8 @@
         - 127.0.0.1
         - 10.89.0.0/16
   '';
-in {
+in
+{
   services.caddyProxy.services.hass.port = 8082;
 
   systemd.services = inputs.self.lib.mkPodmanNetwork config "home-assistant";
@@ -19,7 +21,10 @@ in {
   virtualisation.oci-containers.containers = {
     home-assistant = {
       image = "ghcr.io/home-assistant/home-assistant:2025.5";
-      ports = ["127.0.0.1:8082:8123" "127.0.0.1:1400:1400"]; # loopback-only: Caddy proxies to 8082
+      ports = [
+        "127.0.0.1:8082:8123"
+        "127.0.0.1:1400:1400"
+      ]; # loopback-only: Caddy proxies to 8082
       volumes = [
         "/root/volumes/home-assistant/config:/config"
         "/etc/localtime:/etc/localtime:ro"
@@ -34,7 +39,7 @@ in {
         # Zigbee (EZSP) radio for ZHA
         "--device=/dev/serial/by-id/usb-Silicon_Labs_HubZ_Smart_Home_Controller_6160054B-if01-port0:/dev/ttyUSB1"
       ];
-      networks = ["home-assistant"];
+      networks = [ "home-assistant" ];
     };
     zwave-js = {
       image = "kpine/zwave-js-server:1.40.2-14.3.6-35e28517";
@@ -51,7 +56,7 @@ in {
         #"--device=/home/rutrum/HubZ:/dev/zwave"
         "--device=/dev/serial/by-id/usb-Silicon_Labs_HubZ_Smart_Home_Controller_6160054B-if00-port0:/dev/zwave"
       ];
-      networks = ["home-assistant"];
+      networks = [ "home-assistant" ];
     };
   };
 }

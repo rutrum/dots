@@ -58,11 +58,15 @@
     llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
-  outputs = inputs:
+  outputs =
+    inputs:
     inputs.blueprint {
       inherit inputs;
 
-      systems = ["x86_64-linux" "aarch64-linux"];
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
 
       nixpkgs.config = {
         allowUnfree = true;

@@ -5,7 +5,8 @@
   lib,
   flake,
   ...
-}: {
+}:
+{
   imports = [
     inputs.flatpaks.homeModules.default
     inputs.nixvim.homeModules.nixvim

@@ -1,4 +1,4 @@
-{inputs, ...}: {
+{ inputs, ... }: {
   # openFirewall removed: Caddy-only, reached via paperless.rum.internal
 
   # Pin paperless-ngx to the exact version the host was running (2.20.15) while

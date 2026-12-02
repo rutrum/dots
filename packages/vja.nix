@@ -1,4 +1,4 @@
-{pkgs, ...}:
+{ pkgs, ... }:
 pkgs.python3Packages.buildPythonApplication rec {
   pname = "vja";
   version = "6.1.1";
@@ -9,7 +9,7 @@ pkgs.python3Packages.buildPythonApplication rec {
     hash = "sha256-em2Az6l+qEhXj67rBk5udp5TsDgh8dA/Hg1iWYqgyRI=";
   };
 
-  build-system = [pkgs.python3Packages.setuptools];
+  build-system = [ pkgs.python3Packages.setuptools ];
 
   dependencies = with pkgs.python3Packages; [
     click
@@ -22,9 +22,9 @@ pkgs.python3Packages.buildPythonApplication rec {
 
   # nixpkgs has click-aliases 1.0.6; vja asks for >=1.0.7 but only uses
   # ClickAliasedGroup, which 1.0.6 already provides.
-  pythonRelaxDeps = ["click-aliases"];
+  pythonRelaxDeps = [ "click-aliases" ];
 
-  pythonImportsCheck = ["vja"];
+  pythonImportsCheck = [ "vja" ];
 
   meta = {
     description = "A simple CLI for Vikunja task manager";

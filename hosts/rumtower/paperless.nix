@@ -1,5 +1,5 @@
-{perSystem, ...}: {
-  networking.firewall.allowedTCPPorts = [8000];
+{ perSystem, ... }: {
+  networking.firewall.allowedTCPPorts = [ 8000 ];
 
   services.paperless = {
     enable = true;

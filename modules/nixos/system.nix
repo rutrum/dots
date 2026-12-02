@@ -2,7 +2,8 @@
   pkgs,
   inputs,
   ...
-}: {
+}:
+{
   # Base system config for all NixOS configurations
 
   # TODO: create wayland/xorg/DE modules
@@ -18,7 +19,10 @@
   sops.age.keyFile = "/home/rutrum/.config/sops/age/keys.txt";
 
   nix.settings = {
-    experimental-features = ["nix-command" "flakes"];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
 
     # local binary cache
     substituters = [
@@ -48,13 +52,18 @@
 
   # networking
   networking.networkmanager.enable = true;
-  systemd.services.NetworkManager-ensure-profiles.after = ["NetworkManager.service"];
+  systemd.services.NetworkManager-ensure-profiles.after = [ "NetworkManager.service" ];
 
   users.users.rutrum = {
     # uid = 1000; break flatpak and my internet bandwidth
     isNormalUser = true;
     description = "rutrum";
-    extraGroups = ["networkmanager" "wheel" "docker" "podman"];
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "docker"
+      "podman"
+    ];
   };
 
   environment.systemPackages = with pkgs; [

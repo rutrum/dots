@@ -3,15 +3,17 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   secrets = config.sops.secrets;
   dumpDir = "/mnt/raid/backups/vikunja";
-in {
+in
+{
   # Contains VIKUNJA_SERVICE_SECRET (JWT signing). If unset, Vikunja generates
   # a new secret on every start and logs everyone out. Generate with:
   #   openssl rand -hex 32
   sops.secrets."vikunja/env" = {
-    restartUnits = ["vikunja.service"];
+    restartUnits = [ "vikunja.service" ];
   };
 
   # vikunja uses the module-default SQLite backend
@@ -22,7 +24,7 @@ in {
     enable = true;
     frontendScheme = "http";
     frontendHostname = "vikunja.rum.internal";
-    environmentFiles = [secrets."vikunja/env".path];
+    environmentFiles = [ secrets."vikunja/env".path ];
     # files.basepath (attachments) keeps the module default
     # /var/lib/vikunja/files so the DynamicUser service can write it. The
     # borgbackup job snapshots that directory via vikunja-db-dump below.
@@ -35,7 +37,7 @@ in {
   systemd.services.vikunja-db-dump = {
     description = "Snapshot vikunja attachments and copy its SQLite database";
     # SQLite backend: no postgres dep, only vikunja.service must be up.
-    after = ["vikunja.service"];
+    after = [ "vikunja.service" ];
     serviceConfig = {
       Type = "oneshot";
       User = "root";

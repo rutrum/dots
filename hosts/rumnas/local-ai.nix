@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   virtualisation.oci-containers.containers.local-ai = {
     # Pin the release tag (not `latest`): oci-containers pulls with
     # policy "missing", so a `latest` tag would never refresh. Bump this tag

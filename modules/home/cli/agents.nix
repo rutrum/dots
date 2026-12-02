@@ -6,14 +6,16 @@
   flake,
   inputs,
   ...
-}: let
+}:
+let
   inherit (config.me) gui;
-in {
+in
+{
   home.file.".npmrc".text = ''
     prefix=${config.home.homeDirectory}/.npm-global
   '';
 
-  home.sessionPath = ["${config.home.homeDirectory}/.npm-global/bin"];
+  home.sessionPath = [ "${config.home.homeDirectory}/.npm-global/bin" ];
 
   home.file.".pi/agent/settings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/pi/settings.json";
@@ -24,7 +26,8 @@ in {
   home.file.".agents/skills".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dots/pi/skills";
 
-  home.packages = with pkgs;
+  home.packages =
+    with pkgs;
     [
       inputs.llm-agents.packages.${pkgs.system}.pi
       inputs.llm-agents.packages.${pkgs.system}.opencode

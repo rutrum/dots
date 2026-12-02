@@ -4,10 +4,12 @@
   pkgs,
   flake,
   ...
-}: let
+}:
+let
   cfg = config.services.weatherstar;
   pkg = flake.packages.${pkgs.system}.ws4kp;
-in {
+in
+{
   options.services.weatherstar = {
     enable = lib.mkEnableOption "WeatherStar 4000+ retro weather channel";
 
@@ -45,21 +47,20 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [cfg.port];
+    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
 
     systemd.services.weatherstar = {
       description = "WeatherStar 4000+";
-      wantedBy = ["multi-user.target"];
-      after = ["network-online.target"];
-      wants = ["network-online.target"];
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
 
-      environment =
-        {
-          WS4KP_PORT = toString cfg.port;
-        }
-        // lib.optionalAttrs (cfg.defaultLocation != null) {
-          WSQS_latLonQuery = cfg.defaultLocation;
-        };
+      environment = {
+        WS4KP_PORT = toString cfg.port;
+      }
+      // lib.optionalAttrs (cfg.defaultLocation != null) {
+        WSQS_latLonQuery = cfg.defaultLocation;
+      };
 
       serviceConfig = {
         ExecStart = "${pkg}/bin/ws4kp";
@@ -72,7 +73,10 @@ in {
         PrivateTmp = true;
         ProtectHome = true;
         ProtectSystem = "strict";
-        RestrictAddressFamilies = ["AF_INET" "AF_INET6"];
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+        ];
       };
     };
   };

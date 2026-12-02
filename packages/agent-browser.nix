@@ -2,7 +2,8 @@
   pkgs,
   system,
   ...
-}: let
+}:
+let
   version = "0.21.2";
 
   platforms = {
@@ -31,21 +32,21 @@
     hash = platform.hash;
   };
 in
-  pkgs.stdenv.mkDerivation {
-    pname = "agent-browser";
-    inherit version src;
+pkgs.stdenv.mkDerivation {
+  pname = "agent-browser";
+  inherit version src;
 
-    nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      pkgs.autoPatchelfHook
-    ];
+  nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    pkgs.autoPatchelfHook
+  ];
 
-    buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      pkgs.stdenv.cc.cc.lib
-    ];
+  buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    pkgs.stdenv.cc.cc.lib
+  ];
 
-    dontUnpack = true;
+  dontUnpack = true;
 
-    installPhase = ''
-      install -Dm755 $src $out/bin/agent-browser
-    '';
-  }
+  installPhase = ''
+    install -Dm755 $src $out/bin/agent-browser
+  '';
+}

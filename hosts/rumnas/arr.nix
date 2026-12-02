@@ -2,7 +2,8 @@
   pkgs,
   config,
   ...
-}: let
+}:
+let
   vpnNamespace = "wg";
 
   # Only qBittorrent is VPN-confined — it carries the actual torrent traffic.
@@ -26,32 +27,32 @@
 
   makeWatcher = name: {
     description = "Start ${name} when VPN is available";
-    wantedBy = ["wg.service"];
-    after = ["wg.service"];
+    wantedBy = [ "wg.service" ];
+    after = [ "wg.service" ];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${pkgs.systemd}/bin/systemctl start ${name}.service";
     };
   };
 
-  watchers = builtins.listToAttrs (builtins.map (name: {
+  watchers = builtins.listToAttrs (
+    builtins.map (name: {
       name = "${name}-watcher";
       value = makeWatcher name;
-    })
-    vpnServiceNames);
-in {
+    }) vpnServiceNames
+  );
+in
+{
   sops.secrets.wireguard_config.owner = "root";
 
   vpnNamespaces.${vpnNamespace} = {
     enable = true;
     wireguardConfigFile = config.sops.secrets.wireguard_config.path;
-    portMappings =
-      builtins.map (port: {
-        from = port;
-        to = port;
-      })
-      vpnPortList;
-    accessibleFrom = ["192.168.50.0/24"];
+    portMappings = builtins.map (port: {
+      from = port;
+      to = port;
+    }) vpnPortList;
+    accessibleFrom = [ "192.168.50.0/24" ];
   };
 
   services.qbittorrent = {
@@ -90,19 +91,17 @@ in {
   # All other services run on the host network so no host override is needed.
   services.caddyProxy.services =
     (builtins.mapAttrs (_: cfg: {
-        port = cfg.webuiPort;
-        host = "192.168.15.1";
-      })
-      vpnServices)
+      port = cfg.webuiPort;
+      host = "192.168.15.1";
+    }) vpnServices)
     // (builtins.mapAttrs (_: cfg: {
-        port = cfg.webuiPort;
-      })
-      hostServices);
+      port = cfg.webuiPort;
+    }) hostServices);
 
-  users.users.sonarr.extraGroups = ["media"];
-  users.users.radarr.extraGroups = ["media"];
-  users.users.lidarr.extraGroups = ["media"];
-  users.users.qbittorrent.extraGroups = ["media"];
+  users.users.sonarr.extraGroups = [ "media" ];
+  users.users.radarr.extraGroups = [ "media" ];
+  users.users.lidarr.extraGroups = [ "media" ];
+  users.users.qbittorrent.extraGroups = [ "media" ];
 
   systemd.tmpfiles.rules = [
     "d /mnt/raid/homes/rutrum/downloads                      0775 rutrum media -"
@@ -116,11 +115,10 @@ in {
 
   systemd.services =
     (builtins.mapAttrs (_: _: {
-        vpnConfinement = {
-          enable = true;
-          inherit vpnNamespace;
-        };
-      })
-      vpnServices)
+      vpnConfinement = {
+        enable = true;
+        inherit vpnNamespace;
+      };
+    }) vpnServices)
     // watchers;
 }

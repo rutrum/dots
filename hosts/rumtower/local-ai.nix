@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   # Standalone LocalAI server on the RTX 4070 (12 GB).
   #
   # This is NOT a P2P worker and NOT part of any swarm. Models served here are

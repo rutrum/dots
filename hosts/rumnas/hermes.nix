@@ -5,9 +5,11 @@
   flake,
   inputs,
   ...
-}: let
+}:
+let
   hermes-base = inputs.hermes-agent.packages.${pkgs.system}.default;
-in {
+in
+{
   imports = [
     inputs.hermes-agent.nixosModules.default
     inputs.hermes-webui.nixosModules.default
@@ -21,7 +23,7 @@ in {
     # `ddgs` package is an optional extra the sealed nix venv does not
     # ship. Without it the provider fails to register and web_search /
     # web_extract silently vanish from the tool list.
-    extraDependencyGroups = ["ddgs"];
+    extraDependencyGroups = [ "ddgs" ];
 
     settings = {
       providers.litellm = {
@@ -50,10 +52,24 @@ in {
       # every toolset's JSON schema rides on every API call and the 12B model
       # pays for it in attention and prefill (measured 10,251 prompt tokens
       # for a trivial one-turn chat with the default set).
-      platform_toolsets.cli = ["file" "terminal" "web" "memory" "session_search" "skills"];
+      platform_toolsets.cli = [
+        "file"
+        "terminal"
+        "web"
+        "memory"
+        "session_search"
+        "skills"
+      ];
       # Legacy/global surface default (kanban opt-in reads this); keep in step
       # with the cli platform list.
-      toolsets = ["file" "terminal" "web" "memory" "session_search" "skills"];
+      toolsets = [
+        "file"
+        "terminal"
+        "web"
+        "memory"
+        "session_search"
+        "skills"
+      ];
 
       # --- Token budget (hermes-optimization-guide ch. 05) ---
       # Global toolset suppression; applied last, on every surface. `browser`
@@ -232,7 +248,7 @@ in {
       # dropped by the user at leisure.
     };
 
-    environmentFiles = [config.sops.secrets."hermes/env".path];
+    environmentFiles = [ config.sops.secrets."hermes/env".path ];
 
     # The agent's PATH is built by the module and never includes the system
     # profile, so systemPackages alone wouldn't reach it. The hermes wrapper
@@ -259,7 +275,7 @@ in {
 
   sops.secrets."hermes/env" = {
     owner = "hermes";
-    restartUnits = ["hermes-agent.service"];
+    restartUnits = [ "hermes-agent.service" ];
   };
 
   # Browser UI for the same agent. Runs as the hermes user so it can read the
@@ -292,9 +308,12 @@ in {
 
   systemd.services.hermes-dashboard = {
     description = "Hermes Agent Web Dashboard";
-    after = ["hermes-agent.service" "network.target"];
-    wants = ["hermes-agent.service"];
-    wantedBy = ["multi-user.target"];
+    after = [
+      "hermes-agent.service"
+      "network.target"
+    ];
+    wants = [ "hermes-agent.service" ];
+    wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "simple";
       User = "hermes";

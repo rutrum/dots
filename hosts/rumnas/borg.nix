@@ -2,9 +2,11 @@
   config,
   pkgs,
   ...
-}: let
+}:
+let
   secrets = config.sops.secrets;
-in {
+in
+{
   # Borg system user
   users = {
     users.borg = {
@@ -14,7 +16,7 @@ in {
       createHome = true;
       description = "Borg backup service account";
     };
-    groups.borg = {};
+    groups.borg = { };
   };
 
   # Secrets owned by borg
@@ -31,9 +33,9 @@ in {
         "/mnt/raid/immich/backups"
         "/mnt/raid/homes/rutrum/media/home_video"
       ];
-      patterns = ["- **/.direnv"];
+      patterns = [ "- **/.direnv" ];
       compression = "auto,lzma";
-      startAt = []; # Triggered by backup-immich-cooldown
+      startAt = [ ]; # Triggered by backup-immich-cooldown
       user = "borg";
       doInit = false;
       repo = "ssh://rutrum@rumtower/mnt/barracuda/backup/immich";
@@ -81,7 +83,7 @@ in {
       doInit = false;
       repo = "ssh://jju2y3ar@jju2y3ar.repo.borgbase.com/./repo";
       # preHook writes the DB snapshot here; ProtectSystem=strict needs this.
-      readWritePaths = ["/mnt/raid/backups/paperless-db"];
+      readWritePaths = [ "/mnt/raid/backups/paperless-db" ];
       # Online backup API -> consistent snapshot under concurrent writes.
       # `.timeout` matters: celery beat can hold a write lock at 00:00 and
       # sqlite3's default busy timeout is 0, which aborts the whole borg run.
@@ -107,8 +109,8 @@ in {
   # Run the vikunja dump inside the borg transaction so a fresh backup state
   # always exists before the archive is written.
   systemd.services.borgbackup-job-cloud-borgbase = {
-    after = ["vikunja-db-dump.service"];
-    requires = ["vikunja-db-dump.service"];
+    after = [ "vikunja-db-dump.service" ];
+    requires = [ "vikunja-db-dump.service" ];
   };
 
   # Snapshot dir for the paperless DB preHook dump (runs as the borg user).
@@ -118,21 +120,29 @@ in {
 
   # Grant CAP_DAC_READ_SEARCH to borg backup services
   # This allows the borg user to read all files without needing ACLs
-  systemd.services.borgbackup-job-local-rumtower.serviceConfig.AmbientCapabilities = ["CAP_DAC_READ_SEARCH"];
-  systemd.services.borgbackup-job-cloud-borgbase.serviceConfig.AmbientCapabilities = ["CAP_DAC_READ_SEARCH"];
+  systemd.services.borgbackup-job-local-rumtower.serviceConfig.AmbientCapabilities = [
+    "CAP_DAC_READ_SEARCH"
+  ];
+  systemd.services.borgbackup-job-cloud-borgbase.serviceConfig.AmbientCapabilities = [
+    "CAP_DAC_READ_SEARCH"
+  ];
 
   # Wrapper service with 24h cooldown (triggered by rumtower on boot)
   systemd.services.backup-immich-cooldown = {
     description = "Backup Immich to rumtower (with 24h cooldown)";
-    after = ["network-online.target"];
-    wants = ["network-online.target"];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
 
     serviceConfig = {
       Type = "oneshot";
       User = "root";
     };
 
-    path = with pkgs; [coreutils systemd curl];
+    path = with pkgs; [
+      coreutils
+      systemd
+      curl
+    ];
 
     script = ''
       STAMP_FILE="/var/lib/backup-stamps/immich-rumtower"

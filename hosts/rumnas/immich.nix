@@ -1,4 +1,4 @@
-{perSystem, ...}: {
+{ perSystem, ... }: {
   services.caddyProxy.services.immich.port = 2283;
   services.caddyProxy.services.kiosk.port = 9019;
 
@@ -18,7 +18,10 @@
     mediaLocation = "/mnt/raid/immich";
   };
 
-  users.users.immich.extraGroups = ["video" "render"];
+  users.users.immich.extraGroups = [
+    "video"
+    "render"
+  ];
 
   # Public read-only access to shared albums without exposing Immich itself.
   # Deny-by-default proxy: only requests matching an existing Immich shared
@@ -46,7 +49,7 @@
   virtualisation.oci-containers.containers = {
     immich-kiosk = {
       image = "ghcr.io/damongolding/immich-kiosk:latest";
-      ports = ["127.0.0.1:9019:3000"]; # loopback-only: Caddy proxies to it
+      ports = [ "127.0.0.1:9019:3000" ]; # loopback-only: Caddy proxies to it
       environment = {
         KIOSK_IMMICH_URL = "http://host.containers.internal:2283";
         KIOSK_IMMICH_API_KEY = "F1rt9bxYZu3WIcIHMatbpkNWU9fsmPHwUhDfEY4HRNQ";

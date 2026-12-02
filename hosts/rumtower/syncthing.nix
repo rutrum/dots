@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   services.syncthing = {
     enable = true;
     user = "rutrum";
@@ -9,7 +9,11 @@
         notes = {
           id = "mqkjy-xoe93";
           path = "/mnt/barracuda/notes";
-          devices = ["pixel7" "rumprism" "rumnas"];
+          devices = [
+            "pixel7"
+            "rumprism"
+            "rumnas"
+          ];
         };
       };
     };

@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   services.syncthing = {
     settings.devices = {
       rumnas.id = "RTQB3TE-44YKVNI-GUEENNI-XN7WIFQ-ZKTLAZ4-6ZUNVF7-37JZ3QW-XWBE7AO";

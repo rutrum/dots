@@ -1,4 +1,4 @@
-{config, ...}: {
+{ config, ... }: {
   # DNS-01 credentials for the internal wildcard certificate. The values live
   # in secrets/secrets.yaml under `porkbun: { api-key, secret-key }`.
   #
@@ -7,8 +7,8 @@
   # Porkbun API. Scope it to the rutrum.net zone rather than locking it to a
   # source IP — residential WAN addresses rotate and a stale IP allow-list
   # silently breaks renewal.
-  sops.secrets."porkbun/api-key" = {};
-  sops.secrets."porkbun/secret-key" = {};
+  sops.secrets."porkbun/api-key" = { };
+  sops.secrets."porkbun/secret-key" = { };
 
   # lego reads the credentials from the environment, so render the two secrets
   # into the KEY=VALUE file that security.acme hands to the ACME service. The
