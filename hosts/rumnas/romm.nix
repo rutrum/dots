@@ -20,7 +20,7 @@ in {
   # the containers
   virtualisation.oci-containers.containers = {
     romm = {
-      image = "rommapp/romm:4.5.0";
+      image = "rommapp/romm:5.4.1";
       ports = ["127.0.0.1:8087:8080"]; # loopback-only: Caddy proxies to it
       volumes = [
         "/mnt/raid/homes/rutrum/romm/library:/romm/library"
