@@ -20,6 +20,29 @@
 
   users.users.immich.extraGroups = ["video" "render"];
 
+  # Public read-only access to shared albums without exposing Immich itself.
+  # Deny-by-default proxy: only requests matching an existing Immich shared
+  # link pass; everything else 404s. No API key, stateless. Reached only from
+  # nosk over the tailnet (tailscale0 is a trustedInterfaces), which Caddy then
+  # publishes as photos.rutrum.net.
+  services.immich-public-proxy = {
+    enable = true;
+
+    # release-26.05 ships IPP 1.15.6 (pre-3.0); track unstable for 3.4.0, same
+    # pattern as services.immich above.
+    package = perSystem.nixpkgs-unstable.immich-public-proxy;
+
+    immichUrl = "http://127.0.0.1:2283";
+    port = 3010; # 3000 is Grafana
+
+    # openFirewall = false (default): the tailnet reaches 3010 via tailscale0,
+    # the LAN does not. The Tailscale ACL is the gate.
+  };
+
+  # The module doesn't expose PUBLIC_BASE_URL; set it so og:image link previews
+  # use the real public URL instead of the proxied request's http://host.
+  systemd.services.immich-public-proxy.environment.PUBLIC_BASE_URL = "https://photos.rutrum.net";
+
   virtualisation.oci-containers.containers = {
     immich-kiosk = {
       image = "ghcr.io/damongolding/immich-kiosk:latest";

@@ -11,6 +11,7 @@
     ./static-sites.nix
     ./nextcloud.nix
     ./paradisus.nix
+    ./immich-proxy.nix
   ];
 
   sops.defaultSopsFile = ../../secrets/nosk.yaml;
@@ -44,6 +45,16 @@
       80 # HTTP
       443 # HTTPS
     ];
+    # Tailnet traffic (Caddy -> Immich Public Proxy on rumnas).
+    trustedInterfaces = ["tailscale0"];
+  };
+
+  # Join the tailnet so Caddy can reach the Immich Public Proxy on rumnas
+  # (100.73.14.110:3010). Plain client: no exit node, no subnet routes.
+  # Authenticate once with `tailscale up` (state persists in /var/lib/tailscale).
+  services.tailscale = {
+    enable = true;
+    openFirewall = true; # UDP 41641, lets peers connect directly instead of via DERP
   };
 
   users.users.rutrum = {
