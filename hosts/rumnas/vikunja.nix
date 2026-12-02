@@ -14,17 +14,9 @@ in {
     restartUnits = ["vikunja.service"];
   };
 
-  # Unix-socket peer auth, same pattern as forgejo.nix (no
-  # password). The vikunja role matches the service's DynamicUser peer name.
-  services.postgresql = {
-    ensureDatabases = ["vikunja"];
-    ensureUsers = [
-      {
-        name = "vikunja";
-        ensureDBOwnership = true;
-      }
-    ];
-  };
+  # vikunja uses the module-default SQLite backend
+  # (/var/lib/vikunja/vikunja.db). A past config created an empty postgres DB
+  # here that pg_dump backed up for years; if it still exists it's unused.
 
   services.vikunja = {
     enable = true;
@@ -38,13 +30,12 @@ in {
 
   services.caddyProxy.services.vikunja.port = 3456;
 
-  # Backup state: attachments snapshot + logical DB dump, consolidated into
-  # dumpDir which borg.nix (cloud-borgbase) picks up. services.postgresqlBackup
-  # has a single global location that joplin.nix already owns, so roll our own.
+  # Backup state: attachments snapshot + consistent SQLite DB copy, both in
+  # dumpDir which borg.nix (cloud-borgbase) picks up.
   systemd.services.vikunja-db-dump = {
-    description = "Snapshot vikunja attachments and dump its PostgreSQL database";
-    after = ["postgresql.service"];
-    requires = ["postgresql.service"];
+    description = "Snapshot vikunja attachments and copy its SQLite database";
+    # SQLite backend: no postgres dep, only vikunja.service must be up.
+    after = ["vikunja.service"];
     serviceConfig = {
       Type = "oneshot";
       User = "root";
@@ -53,14 +44,17 @@ in {
         umask 077
         mkdir -p ${dumpDir}
 
-        # Refresh the snapshot of attachments (/var/lib/vikunja/files).
-        ${pkgs.rsync}/bin/rsync -a --delete /var/lib/vikunja/ ${dumpDir}/files-snapshot/
+        # Attachments subtree only; the SQLite DB gets a consistent copy below.
+        ${pkgs.rsync}/bin/rsync -a --delete /var/lib/vikunja/files/ ${dumpDir}/files-snapshot/
 
-        # Logical DB dump, as the postgres superuser over the unix socket.
-        ${lib.getExe pkgs.util-linux} runuser -u postgres -- \
-          ${config.services.postgresql.package}/bin/pg_dump vikunja \
-          | ${pkgs.zstd}/bin/zstd -c --rsyncable > ${dumpDir}/vikunja.sql.zst.tmp
-        mv ${dumpDir}/vikunja.sql.zst.tmp ${dumpDir}/vikunja.sql.zst
+        # Online backup API -> consistent copy under WAL writes; `.timeout`
+        # avoids the same 0ms-lock footgun as borg.nix; tmp+mv avoids partials.
+        ${pkgs.sqlite}/bin/sqlite3 \
+          -cmd ".timeout 300000" \
+          /var/lib/vikunja/vikunja.db \
+          ".backup '${dumpDir}/vikunja.db.snapshot.tmp'"
+        mv ${dumpDir}/vikunja.db.snapshot.tmp ${dumpDir}/vikunja.db.snapshot
+        test -s ${dumpDir}/vikunja.db.snapshot
       '';
     };
   };
