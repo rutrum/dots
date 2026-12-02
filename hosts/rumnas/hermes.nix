@@ -36,7 +36,12 @@ in {
       # Keep this in step with model.context_length above.
       auxiliary.compression.context_length = 128000;
       terminal.backend = "local";
-      toolsets = ["all"];
+      # Explicit toolsets instead of "all": every toolset's JSON schema rides
+      # along on every API call, and the 12B model pays for it in attention and
+      # prefill (measured 10,251 prompt tokens for a trivial one-turn chat with
+      # "all"). Keep the home-assistant essentials; coding/coding-adjacent
+      # toolsets (delegation, clarify, vision, process_manage) are pi-work.
+      toolsets = ["file" "terminal" "web" "memory" "session_search" "skills"];
 
       # --- Token budget (hermes-optimization-guide ch. 05) ---
       # Global toolset suppression; applied last, on every surface. `browser`
@@ -135,6 +140,71 @@ in {
         "weights-and-biases"
         "xlsx"
         "xurl"
+      ];
+
+      # Plugin deny-list (declarative replacement for the webui disable button,
+      # which can't work on the nix package: the PM dependency resolver wants
+      # the source tree's uv.lock, which a built-wheel install doesn't ship).
+      # plugins.disabled wins over plugins.enabled AND over bundled auto-load.
+      # Kept: web-ddgs (the only keyless web-search provider), the dashboard
+      # auth providers (basic/drain/nous/self-hosted -- do not disable), and
+      # the default delegation strategy. ntfy is disabled for now but wanted
+      # later for daily reminders (see eva wiki) -- remove from this list then.
+      plugins.disabled = [
+        # Cloud browser backends (browser toolset is disabled anyway)
+        "browser-browser-use"
+        "browser-browserbase"
+        "browser-firecrawl"
+        # Image-generation cloud backends
+        "deepinfra"
+        "fal"
+        "krea"
+        "meta-ai-image-gen"
+        "openai"
+        "openai-codex"
+        "openrouter"
+        "xai"
+        # Messaging platform adapters (webui-only agent; remove ntfy when the
+        # daily-reminder plan lands)
+        "a2a-platform"
+        "bluebubbles-platform"
+        "buzz-platform"
+        "dingtalk-platform"
+        "discord-platform"
+        "email-platform"
+        "feishu-platform"
+        "google_chat-platform"
+        "irc-platform"
+        "line-platform"
+        "matrix-platform"
+        "mattermost-platform"
+        "ntfy-platform"
+        "photon-platform"
+        "qqbot-platform"
+        "raft-platform"
+        "signal-platform"
+        "simplex-platform"
+        "slack-platform"
+        "sms-platform"
+        "teams-platform"
+        "telegram-platform"
+        "wecom-platform"
+        "weixin-platform"
+        "whatsapp-platform"
+        "whatsapp_cloud-platform"
+        "yuanbao-platform"
+        # Web-search providers other than web-ddgs (video-gen backends share
+        # their names with the image-gen entries above)
+        "web-brave-free"
+        "web-exa"
+        "web-firecrawl"
+        "web-keenable"
+        "web-openai-native"
+        "web-parallel"
+        "web-perplexity"
+        "web-searxng"
+        "web-tavily"
+        "web-xai"
       ];
 
       gateway.api_server = {
