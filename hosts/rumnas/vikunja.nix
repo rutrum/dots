@@ -14,7 +14,7 @@ in {
     restartUnits = ["vikunja.service"];
   };
 
-  # Unix-socket peer auth, same pattern as firefly.nix / forgejo.nix (no
+  # Unix-socket peer auth, same pattern as forgejo.nix (no
   # password). The vikunja role matches the service's DynamicUser peer name.
   services.postgresql = {
     ensureDatabases = ["vikunja"];

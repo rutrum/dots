@@ -19,7 +19,7 @@ in {
   # joplin.rum.internal -> 127.0.0.1:22300
   services.caddyProxy.services.joplin.port = 22300;
 
-  # Native PostgreSQL: database + role (same pattern as forgejo/firefly).
+  # Native PostgreSQL: database + role (same pattern as forgejo).
   # The role gets a password over TCP; the default pg_hba already allows
   # `host all all 127.0.0.1/32 md5`.
   services.postgresql = {

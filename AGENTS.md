@@ -23,7 +23,7 @@
 | Host | Role | Key Details |
 |------|------|-------------|
 | rumnas | Home Server/NAS | RAID (btrfs at /mnt/raid), NVIDIA GPU, runs containerized services |
-| rumtower | Gaming/Workstation | KDE Plasma + SDDM Wayland, Firefly finance, PostgreSQL, CIFS mount |
+| rumtower | Gaming/Workstation | KDE Plasma + SDDM Wayland, PostgreSQL, CIFS mount |
 | rumprism | Laptop | Intel iGPU, Niri Wayland experimental |
 | saibaman | Remote Gateway | Borg backup destination |
 | nosk | VPS | Nextcloud, static sites (rutrum.net, stringcase.org) |
@@ -79,16 +79,19 @@ The secret contains the raw value. The Nix config passes the decrypted file path
 
 ```nix
 # Define the secret
-sops.secrets."firefly/app-key" = {};
+sops.secrets."grafana/secret_key" = {
+  owner = "grafana";
+  restartUnits = ["grafana.service"];
+};
 
 # Reference the decrypted file path
-APP_KEY_FILE = secrets."firefly/app-key".path;
+secret_key = "$__file{${config.sops.secrets."grafana/secret_key".path}}";
 ```
 
 The sops file entry for this would be:
 ```yaml
-firefly:
-    app-key: <encrypted-value>
+grafana:
+    secret_key: <encrypted-value>
 ```
 
 #### Pattern 2: Environment file (KEY=VALUE format)

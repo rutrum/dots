@@ -272,13 +272,6 @@
               };
             }
             {
-              Firefly = {
-                icon = "firefly-iii";
-                href = "http://firefly.rum.internal";
-                description = "Personal finance tracker";
-              };
-            }
-            {
               LubeLogger = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/lubelogger.webp";
                 href = "http://lubelogger.rum.internal";

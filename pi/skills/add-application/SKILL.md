@@ -25,7 +25,7 @@ description: |
    - build it ourselves in `packages/`
 
 4. Choose the host
-   Most apps go on `rumnas`. Check if the app belongs on `rumtower` instead (e.g., Firefly III, pipances).
+   Most apps go on `rumnas`. Check if the app belongs on `rumtower` instead (e.g., LocalAI, pipances).
 
 5. Create the module file
    - Small config -> extend `hosts/<host>/configuration.nix` inline.

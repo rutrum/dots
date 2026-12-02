@@ -11,10 +11,6 @@
     ./hardware-configuration.nix
     ./syncthing.nix
 
-    # containized
-    # consider using nixos modules for these
-    #./firefly.nix
-
     # monitoring
     ./prometheus.nix
     ./poweroff.nix
