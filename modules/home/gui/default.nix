@@ -50,6 +50,9 @@
         enable = true;
         settings.default = ["kitty.desktop"];
       };
+      # Force it: a stale copy (e.g. left by GNOME) otherwise aborts
+      # activation with "Existing file ... would be clobbered".
+      xdg.configFile."xdg-terminals.list".force = true;
       xdg.mimeApps.defaultApplications."x-scheme-handler/terminal" = "kitty.desktop";
     }
 
