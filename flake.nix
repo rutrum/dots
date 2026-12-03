@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs.url = "github:nixos/nixpkgs/release-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/release-26.11";
 
     blueprint = {
       url = "github:numtide/blueprint";
@@ -11,7 +11,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -19,7 +19,7 @@
     vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
 
     # colorscheme
-    catppuccin.url = "github:catppuccin/nix/release-26.05";
+    catppuccin.url = "github:catppuccin/nix/release-26.11";
 
     # declaratively manage flatpaks
     flatpaks.url = "github:in-a-dil-emma/declarative-flatpak/latest";
@@ -28,7 +28,7 @@
     sops-nix.url = "github:Mic92/sops-nix";
 
     # pin individual packages to the exact nixpkgs revision that shipped a
-    # given version (see hosts/rumnas/paperless.nix)
+    # given version (see hosts/rumnas/pins.nix)
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
     firefox-addons = {
@@ -37,7 +37,7 @@
     };
 
     # configure neovim and neovim plugins with nix
-    nixvim.url = "github:nix-community/nixvim/nixos-26.05";
+    nixvim.url = "github:nix-community/nixvim/nixos-26.11";
 
     # google fonts and other font sources
     nix-fonts.url = "github:rutrum/nix-fonts";

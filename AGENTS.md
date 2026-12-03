@@ -4,7 +4,7 @@
 
 ### Structure
 - **Framework:** [Blueprint](https://github.com/numtide/blueprint) for flake organization
-- **NixOS 25.11** (release branch with unstable fallback)
+- **NixOS 26.11** (release branch with unstable fallback)
 - **Home Manager** for user configuration
 - **SOPS-nix** for encrypted secrets management using age encryption
 - **Flakes** enabled for reproducible builds
