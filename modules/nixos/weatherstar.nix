@@ -7,7 +7,7 @@
 }:
 let
   cfg = config.services.weatherstar;
-  pkg = flake.packages.${pkgs.system}.ws4kp;
+  pkg = flake.packages.${pkgs.stdenv.hostPlatform.system}.ws4kp;
 in
 {
   options.services.weatherstar = {

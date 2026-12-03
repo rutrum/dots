@@ -5,9 +5,8 @@
     enable = true;
     openFirewall = false; # Caddy-only: web UI via adguard.rum.internal; DNS port 53 opened explicitly below
     mutableSettings = false;
-    host = "0.0.0.0";
-    port = 3001;
     settings = {
+      http.address = "0.0.0.0:3001";
       dns = {
         bind_hosts = [
           "192.168.50.3" # LAN

@@ -42,7 +42,10 @@
       catppuccin.fish.enable = true;
 
       programs = {
-        nushell.enable = true;
+        nushell = {
+          enable = true;
+          loadSessionVariables = false;
+        };
 
         fish = {
           enable = true;

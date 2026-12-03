@@ -7,7 +7,7 @@
   ...
 }:
 let
-  hermes-base = inputs.hermes-agent.packages.${pkgs.system}.default;
+  hermes-base = inputs.hermes-agent.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 {
   imports = [
@@ -267,7 +267,7 @@ in
       pkgs.unzip
       pkgs.procps
       pkgs.duckdb
-      flake.packages.${pkgs.system}.vja
+      flake.packages.${pkgs.stdenv.hostPlatform.system}.vja
     ];
 
     addToSystemPackages = true;

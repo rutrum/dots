@@ -26,7 +26,7 @@
 
   # laptop lid
   services.logind = {
-    lidSwitch = "suspend";
+    settings.Login.HandleLidSwitch = "suspend";
   };
 
   # Bootloader.

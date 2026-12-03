@@ -30,7 +30,7 @@ in
         "/etc/localtime:/etc/localtime:ro"
         "${httpConfig}:/config/packages/http.yaml:ro"
       ];
-      # doens't feel necessary when /localtime is mapped
+      # doesn't feel necessary when /localtime is mapped
       #environment = {
       #  TZ = "America/Chicago";
       #};
