@@ -57,7 +57,7 @@
       googleFonts = [
         {
           name = "tiny5";
-          sha256 = "sha256-K2OIO+7/Epc1JhQv/Oe1IeH5OMR+yXa1wUibmT7CtK8=";
+          sha256 = "sha256-Mnpm8U0WTNvCBwe9H7dmsuMojNye7lHFQRWMJAlQJyM=";
         }
       ];
       dafont = [
