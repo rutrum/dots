@@ -20,13 +20,23 @@
   nix.settings = {
     experimental-features = ["nix-command" "flakes"];
 
-    # local binary cache
-    substituters = [
-      #"http://192.168.50.3:9999"
+    # allow rutrum to import unsigned store paths (needed for --build-host, which
+    # ships an unsigned .drv to rumnas and copies the unsigned result back).
+    # rutrum already has root via sudo/wheel, so this is not a real escalation.
+    extra-trusted-users = ["rutrum"];
+
+    # local binary cache: nix-serve on rumnas. Reached over the tailnet so it
+    # works for both LAN and VPN clients without opening :9999 on the firewall.
+    extra-substituters = [
+      "http://rumnas.lynx-chromatic.ts.net:9999"
     ];
     trusted-public-keys = [
+      # nix-serve's signing key (literally named "key-name")
       "key-name:tXEK2NB+ic7kY8f+FgQ2kqZ/aY8HLuDdLsvKB68cuKU="
     ];
+
+    # if the cache is ever unreachable, build locally instead of failing
+    fallback = true;
   };
 
   virtualisation = {
