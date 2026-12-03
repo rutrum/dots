@@ -2,15 +2,17 @@
   config,
   pkgs,
   ...
-}: let
+}:
+let
   mount_dir = "/mnt/raid/services/freshrss";
-in {
+in
+{
   services.caddyProxy.services.freshrss.port = 8085;
 
   virtualisation.oci-containers.containers = {
     freshrss = {
       image = "freshrss/freshrss:1.26.2";
-      ports = ["127.0.0.1:8085:80"]; # loopback-only: Caddy proxies to it
+      ports = [ "127.0.0.1:8085:80" ]; # loopback-only: Caddy proxies to it
       volumes = [
         "${mount_dir}/data:/var/www/FreshRSS/data"
         "${mount_dir}/extensions:/var/www/FreshRSS/extensions"

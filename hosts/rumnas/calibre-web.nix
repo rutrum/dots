@@ -3,9 +3,11 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   calibreLibrary = "/mnt/raid/homes/rutrum/books";
-in {
+in
+{
   services.calibre-web = {
     enable = true;
     # openFirewall = true; # Caddy-only: reached via calibre-web.rum.internal

@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   services.nextcloud = {
     enable = true;
     package = pkgs.nextcloud32;
@@ -37,12 +38,18 @@
     # Enable some useful apps
     extraAppsEnable = true;
     extraApps = with config.services.nextcloud.package.packages.apps; {
-      inherit calendar contacts tasks bookmarks notes;
+      inherit
+        calendar
+        contacts
+        tasks
+        bookmarks
+        notes
+        ;
     };
 
     settings = {
       # Trust the Caddy reverse proxy
-      trusted_proxies = ["127.0.0.1"];
+      trusted_proxies = [ "127.0.0.1" ];
       overwriteprotocol = "https";
 
       # Performance settings

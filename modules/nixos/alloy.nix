@@ -5,7 +5,8 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.services.rumAlloy;
 
   alloyConfig = pkgs.writeText "config.alloy" ''
@@ -45,7 +46,8 @@
       }
     }
   '';
-in {
+in
+{
   options.services.rumAlloy = {
     enable = lib.mkEnableOption "Alloy log shipper to Loki";
 

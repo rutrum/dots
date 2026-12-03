@@ -3,9 +3,11 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.services.convertx;
-in {
+in
+{
   options.services.convertx = {
     enable = lib.mkEnableOption "ConvertX self-hosted online file converter";
 
@@ -32,7 +34,7 @@ in {
 
     environment = lib.mkOption {
       type = lib.types.attrsOf lib.types.str;
-      default = {};
+      default = { };
       description = ''
         Extra environment variables passed to ConvertX.
         See https://github.com/C4illin/ConvertX for supported vars:
@@ -43,7 +45,7 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [cfg.port];
+    networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];
 
     users.users.convertx = {
       isSystemUser = true;
@@ -52,20 +54,19 @@ in {
       createHome = true;
     };
 
-    users.groups.convertx = {};
+    users.groups.convertx = { };
 
     systemd.services.convertx = {
       description = "ConvertX – Self-hosted online file converter";
-      wantedBy = ["multi-user.target"];
-      after = ["network-online.target"];
-      wants = ["network-online.target"];
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
 
-      environment =
-        {
-          PORT = toString cfg.port;
-          NODE_ENV = "production";
-        }
-        // cfg.environment;
+      environment = {
+        PORT = toString cfg.port;
+        NODE_ENV = "production";
+      }
+      // cfg.environment;
 
       serviceConfig = {
         ExecStart = "${pkgs.convertx}/bin/convertx";
@@ -78,8 +79,12 @@ in {
         PrivateTmp = true;
         ProtectHome = true;
         ProtectSystem = "strict";
-        ReadWritePaths = [cfg.dataDir];
-        RestrictAddressFamilies = ["AF_INET" "AF_INET6" "AF_UNIX"];
+        ReadWritePaths = [ cfg.dataDir ];
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_UNIX"
+        ];
       };
     };
   };

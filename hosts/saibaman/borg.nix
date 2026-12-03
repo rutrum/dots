@@ -2,16 +2,18 @@
   pkgs,
   config,
   ...
-}: let
-  paths = [];
+}:
+let
+  paths = [ ];
   secrets = config.sops.secrets;
-in {
+in
+{
   users = {
     users.borg = {
       isSystemUser = true;
       group = "borg";
     };
-    groups.borg = {};
+    groups.borg = { };
   };
 
   sops.secrets = {
@@ -29,7 +31,7 @@ in {
     repo = "ssh://borg@rumnas/mnt/raid/backups/bop";
     encryption = {
       mode = "repokey-blake2";
-      passCommand = ''cat ${secrets."borg/bop/rumnas_passphrase".path}'';
+      passCommand = "cat ${secrets."borg/bop/rumnas_passphrase".path}";
     };
   };
 }

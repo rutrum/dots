@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   services.caddyProxy.services.adguard.port = 3001;
 
   services.adguardhome = {
@@ -42,7 +42,7 @@
   networking.firewall = {
     # Web UI is Caddy-only (adguard.rum.internal -> 3001); TCP 53 kept for
     # DNS-over-TCP fallback (large/truncated responses).
-    allowedTCPPorts = [53]; # dns over tcp
-    allowedUDPPorts = [53]; # dns
+    allowedTCPPorts = [ 53 ]; # dns over tcp
+    allowedUDPPorts = [ 53 ]; # dns
   };
 }

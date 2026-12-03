@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   # Webhook service for remote shutdown
   services.webhook = {
     enable = true;
@@ -33,11 +33,11 @@
   # Allow webhook user to run poweroff without password
   security.sudo.extraRules = [
     {
-      users = ["webhook"];
+      users = [ "webhook" ];
       commands = [
         {
           command = "/run/current-system/sw/bin/systemd-run";
-          options = ["NOPASSWD"];
+          options = [ "NOPASSWD" ];
         }
       ];
     }
@@ -60,7 +60,7 @@
   # };
 
   systemd.timers.shutdown-reminder = {
-    wantedBy = ["timers.target"];
+    wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "*-*-* 21:00:00";
       Persistent = true;

@@ -4,7 +4,8 @@
   pkgs,
   inputs,
   ...
-}: {
+}:
+{
   imports = [
     inputs.sops-nix.nixosModules.sops
     ./hardware-configuration.nix
@@ -16,14 +17,17 @@
 
   sops.defaultSopsFile = ../../secrets/nosk.yaml;
   sops.defaultSopsFormat = "yaml";
-  sops.age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+  sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   networking.hostName = "nosk";
 
   # Basic nix settings
   nix.settings = {
-    experimental-features = ["nix-command" "flakes"];
-    trusted-users = ["rutrum"];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    trusted-users = [ "rutrum" ];
   };
 
   # Locale settings
@@ -46,7 +50,7 @@
       443 # HTTPS
     ];
     # Tailnet traffic (Caddy -> Immich Public Proxy on rumnas).
-    trustedInterfaces = ["tailscale0"];
+    trustedInterfaces = [ "tailscale0" ];
   };
 
   # Join the tailnet so Caddy can reach the Immich Public Proxy on rumnas
@@ -59,7 +63,7 @@
 
   users.users.rutrum = {
     isNormalUser = true;
-    extraGroups = ["wheel"];
+    extraGroups = [ "wheel" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIb4sr8jfAagDEYJQg1Xa9WN1i+jQFzEnSvU/e1X4oed rutrum@rumtower"
     ];
@@ -68,7 +72,7 @@
   security.sudo.wheelNeedsPassword = false;
 
   # Add caddy user to webhook group for file permissions
-  users.users.caddy.extraGroups = ["webhook"];
+  users.users.caddy.extraGroups = [ "webhook" ];
 
   # System packages
   environment.systemPackages = with pkgs; [

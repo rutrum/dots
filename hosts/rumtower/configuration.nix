@@ -3,7 +3,8 @@
   pkgs,
   inputs,
   ...
-}: {
+}:
+{
   imports = [
     inputs.self.nixosModules.system
     inputs.nix-fonts.nixosModules.default
@@ -29,7 +30,10 @@
   ];
 
   networking.hostName = "rumtower";
-  networking.hosts."192.168.50.3" = ["rumnas" "rum.internal"];
+  networking.hosts."192.168.50.3" = [
+    "rumnas"
+    "rum.internal"
+  ];
 
   hardware.bluetooth = {
     enable = true;
@@ -64,13 +68,13 @@
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";
-        AllowUsers = ["rutrum"];
+        AllowUsers = [ "rutrum" ];
       };
     };
 
     postgresql = {
       enable = true;
-      ensureDatabases = ["health"];
+      ensureDatabases = [ "health" ];
       ensureUsers = [
         {
           name = "grafana";
@@ -140,14 +144,19 @@
     "/mnt/rumnas" = {
       device = "//rum.internal/homes";
       fsType = "cifs";
-      options = let
-        # uid = config.users.users.rutrum.uid;
-        uid = 1000;
-        gid = config.users.groups.users.gid;
-        creds_path = config.sops.secrets."smb_credentials".path;
-        # this line prevents hanging on network split
-        automount_opts = "x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=30s,x-systemd.mount-timeout=30s,soft,user,users";
-      in ["${automount_opts},uid=${toString uid},gid=${toString gid},credentials=${creds_path}" "nofail"];
+      options =
+        let
+          # uid = config.users.users.rutrum.uid;
+          uid = 1000;
+          gid = config.users.groups.users.gid;
+          creds_path = config.sops.secrets."smb_credentials".path;
+          # this line prevents hanging on network split
+          automount_opts = "x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=30s,x-systemd.mount-timeout=30s,soft,user,users";
+        in
+        [
+          "${automount_opts},uid=${toString uid},gid=${toString gid},credentials=${creds_path}"
+          "nofail"
+        ];
     };
   };
 
@@ -157,15 +166,15 @@
   # Signal rumnas to run Immich backup when rumtower boots
   systemd.services.signal-rumnas-backup = {
     description = "Signal rumnas to run Immich backup";
-    after = ["network-online.target"];
-    wants = ["network-online.target"];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
 
     serviceConfig = {
       Type = "oneshot";
       User = "rutrum";
     };
 
-    path = with pkgs; [openssh];
+    path = with pkgs; [ openssh ];
 
     script = ''
       ssh -o ConnectTimeout=10 rutrum@rumnas \
@@ -174,7 +183,7 @@
   };
 
   systemd.timers.signal-rumnas-backup = {
-    wantedBy = ["timers.target"];
+    wantedBy = [ "timers.target" ];
     timerConfig = {
       OnBootSec = "2min";
       Unit = "signal-rumnas-backup.service";

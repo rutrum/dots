@@ -23,7 +23,8 @@
   pkgs-unstable,
   lib,
   ...
-}: let
+}:
+let
   # duckdb.yazi is upstream-stale (written for yazi 25.x / duckdb <1.5),
   # with unfixed upstream PRs. Patch it here:
   #   - duckdb-duckdb15-lambda.patch
@@ -61,7 +62,8 @@
       hash = "sha256-Mt1q05YgexMyHpy8qQ778jBny9f7XrftDZXjzONZVxg=";
     };
   };
-in {
+in
+{
   catppuccin.yazi.enable = true;
 
   programs.yazi = {
@@ -86,7 +88,11 @@ in {
 
     settings = {
       mgr = {
-        ratio = [1 3 4];
+        ratio = [
+          1
+          3
+          4
+        ];
         sort_by = "natural";
         sort_dir_first = true;
         # File sizes on the right; git.yazi adds status signs alongside.

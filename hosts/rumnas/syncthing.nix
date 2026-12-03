@@ -1,4 +1,4 @@
-{...}: {
+{ ... }: {
   services.syncthing = {
     enable = true;
     user = "rutrum";
@@ -9,7 +9,11 @@
         notes = {
           id = "mqkjy-xoe93";
           path = "/mnt/raid/homes/rutrum/notes";
-          devices = ["pixel7" "rumtower" "rumprism"];
+          devices = [
+            "pixel7"
+            "rumtower"
+            "rumprism"
+          ];
         };
       };
     };

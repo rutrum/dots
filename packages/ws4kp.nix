@@ -1,4 +1,4 @@
-{pkgs, ...}:
+{ pkgs, ... }:
 pkgs.buildNpmPackage {
   pname = "ws4kp";
   version = "6.5.9";
@@ -15,7 +15,7 @@ pkgs.buildNpmPackage {
   # Server mode runs directly from source — no gulp/webpack build needed
   dontNpmBuild = true;
 
-  nativeBuildInputs = [pkgs.makeWrapper];
+  nativeBuildInputs = [ pkgs.makeWrapper ];
 
   installPhase = ''
     runHook preInstall

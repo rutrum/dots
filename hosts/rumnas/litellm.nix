@@ -3,9 +3,11 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   secrets = config.sops.secrets;
-in {
+in
+{
   # LiteLLM — OpenAI-compatible LLM gateway/proxy.
   # Sits in front of local-ai (and optionally cloud providers) so consumers
   # (hermes, mealie, custom apps) can use one endpoint with routing, fallbacks
@@ -99,13 +101,13 @@ in {
             path = "/v1/decisions";
             target = "http://local-ai.rum.internal:8089/v1/decisions";
             include_subpath = true;
-            methods = ["POST"];
+            methods = [ "POST" ];
           }
           {
             path = "/v1/systemone";
             target = "http://local-ai.rum.internal:8089/v1/systemone";
             include_subpath = true;
-            methods = ["POST"];
+            methods = [ "POST" ];
           }
         ];
       };
@@ -120,7 +122,7 @@ in {
         # degrades in speed rather than failing outright.
         fallbacks = [
           {
-            "rumtower/gemma-4-12b-it-qat-q4_0" = ["gemma-4-12b-it-qat-q4_0"];
+            "rumtower/gemma-4-12b-it-qat-q4_0" = [ "gemma-4-12b-it-qat-q4_0" ];
           }
         ];
       };
@@ -139,6 +141,6 @@ in {
   services.caddyProxy.services.litellm.port = 4000;
 
   sops.secrets."litellm/env" = {
-    restartUnits = ["litellm.service"];
+    restartUnits = [ "litellm.service" ];
   };
 }

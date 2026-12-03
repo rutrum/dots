@@ -2,31 +2,38 @@
   config,
   lib,
   ...
-}: let
+}:
+let
   cfg = config.services.caddyProxy;
 
-  mkBackend = svc:
-    if svc.host != null
-    then "http://${svc.host}:${toString svc.port}"
-    else "localhost:${toString svc.port}";
+  mkBackend =
+    svc:
+    if svc.host != null then
+      "http://${svc.host}:${toString svc.port}"
+    else
+      "localhost:${toString svc.port}";
 
-  mkProxyConfig = svc:
-    if svc.phpSocket != null
-    then ''
-      root * ${svc.root}
-      php_fastcgi unix/${svc.phpSocket}
-      file_server
-    ''
-    else ''
-      reverse_proxy ${mkBackend svc}
-    '';
+  mkProxyConfig =
+    svc:
+    if svc.phpSocket != null then
+      ''
+        root * ${svc.root}
+        php_fastcgi unix/${svc.phpSocket}
+        file_server
+      ''
+    else
+      ''
+        reverse_proxy ${mkBackend svc}
+      '';
 
   # Every service always gets its plain-HTTP vhost under `domain`. When TLS is
   # enabled it additionally gets `https://<name>.<tls.domain>`, backed by the
   # wildcard certificate defined below (via Caddy's `useACMEHost`).
-  mkVirtualHosts = name: svc: let
-    proxyConfig = mkProxyConfig svc;
-  in
+  mkVirtualHosts =
+    name: svc:
+    let
+      proxyConfig = mkProxyConfig svc;
+    in
     {
       "http://${name}.${cfg.domain}".extraConfig = proxyConfig;
     }
@@ -38,7 +45,8 @@
     };
 
   allVirtualHosts = lib.mkMerge (lib.mapAttrsToList mkVirtualHosts cfg.services);
-in {
+in
+{
   options.services.caddyProxy = {
     enable = lib.mkEnableOption "Caddy reverse proxy for homelab services";
 
@@ -95,38 +103,40 @@ in {
     };
 
     services = lib.mkOption {
-      type = lib.types.attrsOf (lib.types.submodule {
-        options = {
-          port = lib.mkOption {
-            type = lib.types.port;
-            description = "Port the service listens on";
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            port = lib.mkOption {
+              type = lib.types.port;
+              description = "Port the service listens on";
+            };
+            host = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Hostname or IP of the backend (null for localhost)";
+            };
+            phpSocket = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "PHP-FPM socket path for PHP applications";
+            };
+            root = lib.mkOption {
+              type = lib.types.nullOr lib.types.path;
+              default = null;
+              description = "Root path for PHP-FPM services";
+            };
+            tls = lib.mkOption {
+              type = lib.types.bool;
+              default = true;
+              description = ''
+                Also serve this service on `https://<name>.<tls.domain>`. Set to
+                false for services that misbehave behind an HTTPS base URL.
+              '';
+            };
           };
-          host = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            description = "Hostname or IP of the backend (null for localhost)";
-          };
-          phpSocket = lib.mkOption {
-            type = lib.types.nullOr lib.types.str;
-            default = null;
-            description = "PHP-FPM socket path for PHP applications";
-          };
-          root = lib.mkOption {
-            type = lib.types.nullOr lib.types.path;
-            default = null;
-            description = "Root path for PHP-FPM services";
-          };
-          tls = lib.mkOption {
-            type = lib.types.bool;
-            default = true;
-            description = ''
-              Also serve this service on `https://<name>.<tls.domain>`. Set to
-              false for services that misbehave behind an HTTPS base URL.
-            '';
-          };
-        };
-      });
-      default = {};
+        }
+      );
+      default = { };
       description = "Services to proxy via Caddy";
     };
   };
@@ -137,26 +147,23 @@ in {
       virtualHosts = allVirtualHosts;
     };
 
-    networking.firewall.allowedTCPPorts =
-      [80]
-      ++ lib.optional cfg.tls.enable 443;
+    networking.firewall.allowedTCPPorts = [ 80 ] ++ lib.optional cfg.tls.enable 443;
 
     # Wildcard certificate shared by every HTTPS vhost. The Caddy module adds
     # the matching `tls` directives and reloads Caddy on renewal.
     security.acme = lib.mkIf cfg.tls.enable {
       acceptTerms = true;
       defaults.email = cfg.tls.email;
-      certs.${cfg.tls.domain} =
-        {
-          domain = "*.${cfg.tls.domain}";
-          extraDomainNames = [cfg.tls.domain];
-          dnsProvider = cfg.tls.dnsProvider;
-          environmentFile = cfg.tls.environmentFile;
-          group = "caddy";
-        }
-        // lib.optionalAttrs (cfg.tls.server != null) {
-          server = cfg.tls.server;
-        };
+      certs.${cfg.tls.domain} = {
+        domain = "*.${cfg.tls.domain}";
+        extraDomainNames = [ cfg.tls.domain ];
+        dnsProvider = cfg.tls.dnsProvider;
+        environmentFile = cfg.tls.environmentFile;
+        group = "caddy";
+      }
+      // lib.optionalAttrs (cfg.tls.server != null) {
+        server = cfg.tls.server;
+      };
     };
   };
 }

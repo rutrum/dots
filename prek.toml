@@ -1,0 +1,68 @@
+# Git hooks managed by prek — https://prek.j178.dev
+#
+# prek is a fast, dependency-free reimplementation of pre-commit. It reads
+# this native TOML config (preferred over .pre-commit-config.yaml).
+#
+#   prek run                 # run hooks against staged files
+#   prek run --all-files     # run against the whole tree
+#   prek run <hook-id>       # run a single hook
+#   prek install --force     # (re)install the .git/hooks/pre-commit shim
+#
+# Hooks provided by the dev shell (see devshell.nix) are declared with
+# `repo = "local"` + `language = "system"`.
+
+minimum_prek_version = "0.3.0"
+
+# Patch files use a leading space for blank context lines; whitespace hooks would
+# corrupt them, so keep every hook away from *.patch/*.diff.
+exclude = "\\.(patch|diff)$"
+
+# ---------------------------------------------------------------------------
+# Built-in Rust hooks — offline, zero setup, no cloned repos or environments.
+# ---------------------------------------------------------------------------
+[[repos]]
+repo = "builtin"
+hooks = [
+  # Whitespace / line endings
+  { id = "trailing-whitespace" },
+  { id = "end-of-file-fixer" },
+  { id = "fix-byte-order-marker" },
+  { id = "mixed-line-ending" },
+
+  # Sanity checks
+  { id = "check-case-conflict" },
+  { id = "check-merge-conflict" },
+  { id = "check-added-large-files", args = ["--maxkb=1024"] },
+  { id = "forbid-new-submodules" },
+
+  # Symlinks
+  { id = "check-symlinks" },
+  { id = "destroyed-symlinks" },
+
+  # Secrets
+  { id = "detect-private-key" },
+
+  # Scripts
+  { id = "check-executables-have-shebangs" },
+  { id = "check-shebang-scripts-are-executable" },
+
+  # Config file syntax
+  { id = "check-yaml" },
+  { id = "check-toml" },
+  { id = "check-json" },
+]
+
+# ---------------------------------------------------------------------------
+# Local hooks — resolve tools from the Nix dev shell.
+# ---------------------------------------------------------------------------
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "nixfmt",
+    name = "nixfmt",
+    language = "system",
+    entry = "nixfmt",
+    files = "\\.nix$",
+  },
+]

@@ -4,9 +4,11 @@
   pkgs,
   inputs,
   ...
-}: let
+}:
+let
   telescope = "require('telescope.builtin')";
-in {
+in
+{
   programs.nixvim = {
     enable = true;
     viAlias = true;
@@ -111,7 +113,7 @@ in {
 
           openscad_lsp = {
             enable = true;
-            filetypes = ["scad"];
+            filetypes = [ "scad" ];
           };
 
           # html

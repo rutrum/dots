@@ -5,7 +5,8 @@
   inputs,
   perSystem,
   ...
-}: {
+}:
+{
   config = lib.mkIf config.me.gui.enable {
     services.flatpak.packages = [
       "flathub:app/app.zen_browser.zen//stable"
@@ -105,7 +106,7 @@
                   ];
                 }
               ];
-              definedAliases = ["d"];
+              definedAliases = [ "d" ];
             };
             searxng = {
               name = "Searxng";
@@ -120,7 +121,7 @@
                   ];
                 }
               ];
-              definedAliases = ["srx"];
+              definedAliases = [ "srx" ];
             };
             nix-packages = {
               name = "Nix Packages";
@@ -140,7 +141,7 @@
                 }
               ];
               # icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
-              definedAliases = ["np"];
+              definedAliases = [ "np" ];
             };
             home-manager-options = {
               name = "Home Manager Options";
@@ -155,7 +156,7 @@
                   ];
                 }
               ];
-              definedAliases = ["hm"];
+              definedAliases = [ "hm" ];
             };
             youtube = {
               name = "YouTube";
@@ -170,7 +171,7 @@
                   ];
                 }
               ];
-              definedAliases = ["yt"];
+              definedAliases = [ "yt" ];
             };
 
             bing.metaData.hidden = true;

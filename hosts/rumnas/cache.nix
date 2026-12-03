@@ -1,4 +1,4 @@
-{config, ...}: {
+{ config, ... }: {
   sops.secrets."nix-serve/secret-key-file".owner = "root";
   services.nix-serve = {
     enable = true;

@@ -2,7 +2,8 @@
   config,
   pkgs,
   ...
-}: {
+}:
+{
   # Prometheus server moved to rumnas; exporters here are scraped remotely
   services.prometheus.exporters = {
     node = {

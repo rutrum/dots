@@ -1,6 +1,8 @@
-{...}: let
+{ ... }:
+let
   username = "octoprint";
-in {
+in
+{
   services.octoprint = {
     enable = true;
     port = 5000;
@@ -8,5 +10,5 @@ in {
     user = username;
   };
 
-  users.users.${username}.extraGroups = ["video"];
+  users.users.${username}.extraGroups = [ "video" ];
 }

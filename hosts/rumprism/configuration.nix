@@ -3,7 +3,8 @@
   pkgs,
   inputs,
   ...
-}: {
+}:
+{
   imports = [
     inputs.self.nixosModules.system
     ./hardware-configuration.nix
@@ -22,7 +23,10 @@
         notes = {
           id = "mqkjy-xoe93";
           path = "/home/rutrum/notes";
-          devices = ["pixel7" "rumtower"];
+          devices = [
+            "pixel7"
+            "rumtower"
+          ];
         };
       };
     };
@@ -63,7 +67,7 @@
   programs.niri.enable = true;
   programs.waybar.enable = true;
 
-  services.xserver.videoDrivers = ["modesetting"];
+  services.xserver.videoDrivers = [ "modesetting" ];
 
   services.logind.settings.Login = {
     IdleAction = "hybrid-sleep";

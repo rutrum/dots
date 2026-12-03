@@ -67,7 +67,7 @@ The user then runs:
 ```bash
 sops edit secrets/secrets.yaml
 ```
-And adds the new entry in YAML format. 
+And adds the new entry in YAML format.
 
 ### Using secrets in Nix configs
 
@@ -145,6 +145,21 @@ Don't ever switch the configuration.  But after changes to a system, you can tes
 ```bash
 nixos-rebuild build --flake .#<system>
 ```
+
+### Linting / Git Hooks
+
+Git hooks are managed by [prek](https://prek.j178.dev) via `prek.toml` (not pre-commit). The
+config enables prek's builtin hooks plus `nixfmt` for Nix files. `devshell.nix` provides both
+`prek` and `nixfmt`.
+
+```bash
+just lint                        # run all hooks against every file
+nix develop -c prek run          # run hooks against staged files
+nix develop -c prek run <hook-id>  # run a single hook
+nix develop -c prek install -f   # (re)install the .git/hooks/pre-commit shim
+```
+
+Nix code is formatted with `nixfmt` (RFC style), not `alejandra`.
 
 ### Using Packages from nixpkgs-unstable
 

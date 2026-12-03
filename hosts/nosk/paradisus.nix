@@ -2,7 +2,8 @@
   pkgs,
   config,
   ...
-}: {
+}:
+{
   # Webhook hooks for paradisus.day sites.
   # These merge with the existing webhook service defined in static-sites.nix.
   #
@@ -14,31 +15,33 @@
     build-paradisus-day = {
       command-working-directory = "/srv/git/admin-docs";
       include-command-output-in-response = true;
-      execute-command = let
-        script = pkgs.writeTextFile {
-          name = "build-docs.sh";
-          executable = true;
-          text = ''
-            #!/bin/sh
-            set -e
+      execute-command =
+        let
+          script = pkgs.writeTextFile {
+            name = "build-docs.sh";
+            executable = true;
+            text = ''
+              #!/bin/sh
+              set -e
 
-            # Use webhook user's deploy key for private repo access
-            export GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -i /var/lib/webhook/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new"
+              # Use webhook user's deploy key for private repo access
+              export GIT_SSH_COMMAND="${pkgs.openssh}/bin/ssh -i /var/lib/webhook/.ssh/id_ed25519 -o StrictHostKeyChecking=accept-new"
 
-            # Set cache dir so nix can write to it
-            export XDG_CACHE_HOME=/tmp
+              # Set cache dir so nix can write to it
+              export XDG_CACHE_HOME=/tmp
 
-            # Pull latest changes
-            ${pkgs.git}/bin/git pull
+              # Pull latest changes
+              ${pkgs.git}/bin/git pull
 
-            # Build with nix and copy to serve directory
-            OUT_PATH=$(${pkgs.nix}/bin/nix build --no-link --print-out-paths --refresh)
-            cp -r "$OUT_PATH"/* /srv/http/admin-docs/
+              # Build with nix and copy to serve directory
+              OUT_PATH=$(${pkgs.nix}/bin/nix build --no-link --print-out-paths --refresh)
+              cp -r "$OUT_PATH"/* /srv/http/admin-docs/
 
-            echo "Successfully built admin-docs"
-          '';
-        };
-      in "${script}";
+              echo "Successfully built admin-docs"
+            '';
+          };
+        in
+        "${script}";
     };
   };
 
@@ -86,12 +89,12 @@
   '';
 
   # Bore tunnel server — clients connect here to create reverse tunnels
-  sops.secrets.bore = {};
+  sops.secrets.bore = { };
 
   systemd.services.bore-server = {
     description = "bore tunnel server";
-    wantedBy = ["multi-user.target"];
-    after = ["network.target"];
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" ];
     script = "${pkgs.bore-cli}/bin/bore server --secret $(cat ${config.sops.secrets.bore.path})";
   };
 
@@ -99,7 +102,7 @@
     7835 # bore control port
   ];
 
-  environment.systemPackages = [pkgs.bore-cli];
+  environment.systemPackages = [ pkgs.bore-cli ];
 
   # Give webhook a real home directory so SSH keys and git operations work
   # when running as the webhook user. The NixOS webhook module defaults to

@@ -4,7 +4,8 @@
   inputs,
   config,
   ...
-}: {
+}:
+{
   imports = [
     inputs.vpn-confinement.nixosModules.default
     inputs.self.nixosModules.system
@@ -114,7 +115,7 @@
     networkd-dispatcher = {
       enable = true;
       rules."50-tailscale" = {
-        onState = ["routable"];
+        onState = [ "routable" ];
         script = ''
           ${pkgs.ethtool} -K enp39s0 rx-udp-gro-forwarding on rx-gro-list off
         '';
@@ -236,7 +237,7 @@
 
   sops.secrets."grafana/secret_key" = {
     owner = "grafana";
-    restartUnits = ["grafana.service"];
+    restartUnits = [ "grafana.service" ];
   };
 
   # stop sleeping/hibernating/suspend
@@ -268,21 +269,24 @@
   networking.firewall = {
     enable = true;
     # Tailnet traffic and the VPN namespace bridge (arr <-> qBittorrent) are trusted.
-    trustedInterfaces = ["tailscale0" "wg-br"];
+    trustedInterfaces = [
+      "tailscale0"
+      "wg-br"
+    ];
     # Avoid rp_filter drops with 5 podman bridges + exit-node forwarding.
     checkReversePath = "loose";
     # AdGuard DNS-over-TCP (clients fall back to TCP on large/truncated responses).
-    allowedTCPPorts = [53];
+    allowedTCPPorts = [ 53 ];
   };
 
   # Allow rutrum to trigger the backup service via SSH from rumtower
   security.sudo.extraRules = [
     {
-      users = ["rutrum"];
+      users = [ "rutrum" ];
       commands = [
         {
           command = "${pkgs.systemd}/bin/systemctl start backup-immich-cooldown.service";
-          options = ["NOPASSWD"];
+          options = [ "NOPASSWD" ];
         }
       ];
     }
@@ -298,8 +302,8 @@
       home = "/mnt/raid/reolink";
       shell = pkgs.bashInteractive;
     };
-    groups.reolink = {};
-    groups.media = {}; # shared group for all media-related services
+    groups.reolink = { };
+    groups.media = { }; # shared group for all media-related services
 
     users.rutrum.extraGroups = [
       "media"
@@ -307,7 +311,7 @@
       "hermes"
     ];
 
-    users.jellyfin.extraGroups = ["media"];
+    users.jellyfin.extraGroups = [ "media" ];
   };
 
   environment.systemPackages = with pkgs; [
