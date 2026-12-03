@@ -1,7 +1,6 @@
 {
   pkgs,
   config,
-  pkgs-unstable,
   lib,
   flake,
   inputs,
@@ -29,13 +28,13 @@ in
   home.packages =
     with pkgs;
     [
-      inputs.llm-agents.packages.${pkgs.system}.pi
-      inputs.llm-agents.packages.${pkgs.system}.opencode
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
       nodejs
       tera-cli
-      flake.inputs.llm-agents.packages.${pkgs.system}.qmd
+      flake.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd
     ]
     ++ lib.optionals gui.enable [
-      flake.packages.${pkgs.system}.agent-browser
+      flake.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
     ];
 }

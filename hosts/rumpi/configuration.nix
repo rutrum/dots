@@ -44,6 +44,10 @@
 
   networking.firewall.enable = false;
 
+  # 26.11 asserts that flatpak requires xdg.portal, which only desktop hosts
+  # enable. rumpi is headless, so drop the shared module's flatpak instead.
+  services.flatpak.enable = lib.mkForce false;
+
   # This option defines the first version of NixOS you have installed on this particular machine,
   # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
   #

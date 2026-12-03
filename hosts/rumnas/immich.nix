@@ -1,14 +1,9 @@
-{ perSystem, ... }: {
+{ ... }: {
   services.caddyProxy.services.immich.port = 2283;
   services.caddyProxy.services.kiosk.port = 9019;
 
   services.immich = {
     enable = true;
-
-    # Immich 2.7.5 is EOL/insecure in release-26.05 (CVE-2026-59258,
-    # CVE-2026-82272). Pull 3.x from nixpkgs-unstable until 26.11 ships it.
-    # TODO: move to stable on 26.11 release
-    package = perSystem.nixpkgs-unstable.immich;
 
     host = "0.0.0.0";
     port = 2283;
@@ -31,20 +26,16 @@
   services.immich-public-proxy = {
     enable = true;
 
-    # release-26.05 ships IPP 1.15.6 (pre-3.0); track unstable for 3.4.0, same
-    # pattern as services.immich above.
-    package = perSystem.nixpkgs-unstable.immich-public-proxy;
-
     immichUrl = "http://127.0.0.1:2283";
     port = 3010; # 3000 is Grafana
+
+    # og:image link previews should use the real public URL instead of the
+    # proxied request's http://host.
+    publicBaseUrl = "https://photos.rutrum.net";
 
     # openFirewall = false (default): the tailnet reaches 3010 via tailscale0,
     # the LAN does not. The Tailscale ACL is the gate.
   };
-
-  # The module doesn't expose PUBLIC_BASE_URL; set it so og:image link previews
-  # use the real public URL instead of the proxied request's http://host.
-  systemd.services.immich-public-proxy.environment.PUBLIC_BASE_URL = "https://photos.rutrum.net";
 
   virtualisation.oci-containers.containers = {
     immich-kiosk = {

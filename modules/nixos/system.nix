@@ -27,7 +27,7 @@
     # allow rutrum to import unsigned store paths (needed for --build-host, which
     # ships an unsigned .drv to rumnas and copies the unsigned result back).
     # rutrum already has root via sudo/wheel, so this is not a real escalation.
-    extra-trusted-users = ["rutrum"];
+    extra-trusted-users = [ "rutrum" ];
 
     # local binary cache: nix-serve on rumnas. Reached over the tailnet so it
     # works for both LAN and VPN clients without opening :9999 on the firewall.
@@ -53,9 +53,14 @@
 
   services = {
     tailscale.enable = true;
-    mullvad-vpn.package = pkgs.mullvad-vpn; # default package excludes UI
-    mullvad-vpn.enable = true;
-    flatpak.enable = true;
+    mullvad-vpn = {
+      enable = true;
+      gui.enable = true;
+    };
+    flatpak = {
+      enable = true;
+      runWithoutGui = false;
+    };
   };
 
   fonts.fontDir.enable = true;
@@ -85,6 +90,7 @@
   ];
 
   programs.nix-ld.enable = true;
+  programs.fuse.enable = true;
 
   # Locale settings
   time.timeZone = "America/Indiana/Indianapolis";

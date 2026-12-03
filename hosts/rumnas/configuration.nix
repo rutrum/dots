@@ -10,6 +10,7 @@
     inputs.vpn-confinement.nixosModules.default
     inputs.self.nixosModules.system
     ./hardware-configuration.nix
+    ./pins.nix
     ./syncthing.nix
     ./fileserver.nix
     ./cache.nix
@@ -110,18 +111,6 @@
         "--advertise-routes=192.168.50.100/32"
       ];
     };
-    # optimization suggested by tailscale
-    # https://wiki.nixos.org/wiki/Tailscale#Optimize_the_performance_of_subnet_routers_and_exit_nodes
-    networkd-dispatcher = {
-      enable = true;
-      rules."50-tailscale" = {
-        onState = [ "routable" ];
-        script = ''
-          ${pkgs.ethtool} -K enp39s0 rx-udp-gro-forwarding on rx-gro-list off
-        '';
-      };
-    };
-
     jellyfin = {
       enable = true;
       # openFirewall = true; # Caddy-only: reached via jellyfin.rum.internal
@@ -291,6 +280,20 @@
       ];
     }
   ];
+
+  # Tailscale exit-node/subnet-router throughput tweak. Applied by a
+  # NetworkManager dispatcher because networkd-dispatcher only reacts to
+  # systemd-networkd, which this host does not run.
+  # https://wiki.nixos.org/wiki/Tailscale#Optimize_the_performance_of_subnet_routers_and_exit_nodes
+  environment.etc."NetworkManager/dispatcher.d/50-tailscale" = {
+    mode = "0755";
+    text = ''
+      #!/bin/sh
+      [ "$1" = "enp39s0" ] || exit 0
+      [ "$2" = "up" ] || exit 0
+      ${pkgs.ethtool}/bin/ethtool -K enp39s0 rx-udp-gro-forwarding on rx-gro-list off || true
+    '';
+  };
 
   services.displayManager.defaultSession = "cinnamon";
 

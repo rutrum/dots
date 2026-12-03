@@ -1,9 +1,7 @@
 {
   pkgs,
-  pkgs-unstable,
   lib,
   inputs,
-  perSystem,
   ...
 }:
 {
@@ -58,8 +56,7 @@
     orca-slicer
 
     # office
-    # see note above re: prebuilt electron
-    (drawio.override { electron = pkgs.electron_43-bin; })
+    drawio
     libreoffice
 
     # video production

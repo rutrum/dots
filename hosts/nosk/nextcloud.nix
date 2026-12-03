@@ -15,12 +15,10 @@
 
     # Database configuration - PostgreSQL
     database.createLocally = true;
+    # NOTE: Nextcloud 35 removed config.adminuser/config.adminpassFile; the
+    # admin user already exists in the database, so nothing to declare here.
     config = {
       dbtype = "pgsql";
-      adminuser = "admin";
-      # adminpassFile is required - create a simple password file
-      # You can change the password later via web UI or occ command
-      adminpassFile = toString (pkgs.writeText "nextcloud-admin-pass" "CHANGE_ME_ON_FIRST_LOGIN");
     };
 
     # PHP settings

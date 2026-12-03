@@ -13,14 +13,8 @@
 # NOTE: image previews need a terminal with the kitty graphics protocol
 # (kitty). Inside zellij they additionally need zellij >= 0.45 (KGP
 # passthrough) AND yazi >= 26.8 (which added Zellij support).
-#
-# NOTE on versions: yazi and its plugin APIs moved fast across 26.x. This
-# config uses the *unstable* yazi (26.9.1) so that yazi and the
-# pkgs-unstable.yaziPlugins.* packages are API-matched, and patches
-# duckdb.yazi for two known upstream bugs (see yazi-patches/).
 {
   pkgs,
-  pkgs-unstable,
   lib,
   ...
 }:
@@ -32,7 +26,7 @@ let
   #       silently fail on error (upstream PR #30)
   #   - duckdb-yazi26-column-scroll.patch
   #       restore H/L column scrolling on yazi 26.x (upstream PR #33)
-  duckdb-plugin = pkgs-unstable.yaziPlugins.mkYaziPlugin {
+  duckdb-plugin = pkgs.yaziPlugins.mkYaziPlugin {
     pname = "duckdb.yazi";
     version = "25.4.8-unstable-2025-05-29-patched";
     src = pkgs.applyPatches {
@@ -68,9 +62,6 @@ in
 
   programs.yazi = {
     enable = true;
-    # unstable: needed for zellij image previews (yazi >= 26.8 added
-    # Zellij support; 26.5.x predates it and falls back to chafa art)
-    package = pkgs-unstable.yazi;
     shellWrapperName = "yy";
     enableBashIntegration = true;
     enableFishIntegration = true;
@@ -278,7 +269,7 @@ in
       };
 
       full-border = {
-        package = pkgs-unstable.yaziPlugins.full-border;
+        package = pkgs.yaziPlugins.full-border;
         setup = true;
         settings = {
           type = lib.generators.mkLuaInline "ui.Border.ROUNDED";
@@ -286,17 +277,17 @@ in
       };
 
       git = {
-        package = pkgs-unstable.yaziPlugins.git;
+        package = pkgs.yaziPlugins.git;
         setup = true;
       };
 
-      jump-to-char = pkgs-unstable.yaziPlugins.jump-to-char;
-      ouch = pkgs-unstable.yaziPlugins.ouch;
-      piper = pkgs-unstable.yaziPlugins.piper;
-      smart-enter = pkgs-unstable.yaziPlugins.smart-enter;
-      smart-paste = pkgs-unstable.yaziPlugins.smart-paste;
-      smart-filter = pkgs-unstable.yaziPlugins.smart-filter;
-      toggle-pane = pkgs-unstable.yaziPlugins.toggle-pane;
+      jump-to-char = pkgs.yaziPlugins.jump-to-char;
+      ouch = pkgs.yaziPlugins.ouch;
+      piper = pkgs.yaziPlugins.piper;
+      smart-enter = pkgs.yaziPlugins.smart-enter;
+      smart-paste = pkgs.yaziPlugins.smart-paste;
+      smart-filter = pkgs.yaziPlugins.smart-filter;
+      toggle-pane = pkgs.yaziPlugins.toggle-pane;
     };
 
     keymap = {

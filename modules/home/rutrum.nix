@@ -38,6 +38,7 @@
       # flatpak stuff: https://github.com/GermanBread/declarative-flatpak/blob/dev/docs/definition.md
       flatpak = {
         enable = true;
+        runWithoutGui = false;
         remotes = {
           "flathub" = "https://dl.flathub.org/repo/flathub.flatpakrepo";
           "flathub-beta" = "https://dl.flathub.org/beta-repo/flathub-beta.flatpakrepo";
@@ -45,7 +46,11 @@
       };
     };
 
-    catppuccin.flavor = "mocha";
+    catppuccin = {
+      enable = true;
+      autoEnable = false;
+      flavor = "mocha";
+    };
 
     nix-fonts = {
       enable = true;
@@ -93,40 +98,6 @@
       };
     };
 
-    nix.registry = {
-      # TODO: something was done in 24.05 to add flake inputs as
-      # registries, so this may be unncessary...looks like this is
-      # at the system level
-
-      # redo nixpkgs to be stable
-      nixpkgs = {
-        from = {
-          type = "indirect";
-          id = "nixpkgs";
-        };
-        to = {
-          type = "github";
-          owner = "NixOS";
-          repo = "nixpkgs";
-          ref = "nixos-25.11"; # TODO: make this a variable somewhere
-        };
-      };
-
-      # add nixpkgs unstable
-      unstable = {
-        from = {
-          type = "indirect";
-          id = "unstable";
-        };
-        to = {
-          type = "github";
-          owner = "NixOS";
-          repo = "nixpkgs";
-          ref = "nixos-unstable";
-        };
-      };
-    };
-
     # TODO: these should probably all be in cli/default
     home.packages = with pkgs; [
       appimage-run
@@ -143,7 +114,7 @@
       nix-tree # look at nix package dependencies
 
       # vikunja
-      flake.packages.${pkgs.system}.vja
+      flake.packages.${pkgs.stdenv.hostPlatform.system}.vja
 
       # fonts
       nerd-fonts.iosevka
