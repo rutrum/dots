@@ -38,9 +38,6 @@
     # google fonts and other font sources
     nix-fonts.url = "github:rutrum/nix-fonts";
 
-    # ai spec generation
-    openspec.url = "github:Fission-AI/OpenSpec";
-
     # personal finance management
     pipances.url = "github:rutrum/pipances/v0.3.1";
 

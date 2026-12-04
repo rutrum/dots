@@ -2,7 +2,6 @@
 default:
     @just --list
 
-# rumnas acts as the build farm and binary cache (nix-serve).
 builder := "ssh-ng://rutrum@rumnas.lynx-chromatic.ts.net"
 # Flake attribute of the machine running just.
 here := `hostname`

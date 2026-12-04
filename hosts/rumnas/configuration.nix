@@ -49,7 +49,6 @@
     inputs.self.nixosModules.caddy-proxy
     inputs.self.nixosModules.weatherstar
     inputs.self.nixosModules.alloy
-    #inputs.self.nixosModules.convertx
   ];
 
   networking.hostName = "rumnas";
@@ -132,19 +131,6 @@
       enable = true;
     };
 
-    #convertx = {
-    #enable = true;
-    #openFirewall = true;
-    #port = 8099;
-    #dataDir = "/mnt/raid/services/convertx";
-    #environment = {
-    #ACCOUNT_REGISTRATION = "false";
-    #HTTP_ALLOWED = "true";
-    #ALLOW_UNAUTHENTICATED = "false";
-    #AUTO_DELETE_EVERY_N_HOURS = "24";
-    #};
-    #};
-
     openssh.enable = true;
 
     caddyProxy = {
@@ -162,7 +148,6 @@
         ersatztv.port = 8409;
         lubelogger.port = 8084;
         weatherstar.port = 8086;
-        #convertx.port = 8099;
         local-ai.port = 8089;
         hermes-webui.port = 8787;
         "rumnas.local-ai".port = 8089;
