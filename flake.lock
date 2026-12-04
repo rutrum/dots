@@ -394,21 +394,6 @@
         "url": "https://unpkg.com/lucide@0.577.0/dist/umd/lucide.min.js"
       }
     },
-    "multiverse": {
-      "locked": {
-        "lastModified": 1793085810,
-        "narHash": "sha256-NK7YFkaexnlT3varVKaHrcPR9WYko1OC2xGsjbw2pJ4=",
-        "owner": "fzakaria",
-        "repo": "nixpkgs-multiverse",
-        "rev": "0baa8089fe4cb244e8b938d0b029b5fdf5fdfdd9",
-        "type": "github"
-      },
-      "original": {
-        "owner": "fzakaria",
-        "repo": "nixpkgs-multiverse",
-        "type": "github"
-      }
-    },
     "nix-fonts": {
       "inputs": {
         "blueprint": "blueprint_2",
@@ -840,7 +825,6 @@
         "hermes-webui": "hermes-webui",
         "home-manager": "home-manager_2",
         "llm-agents": "llm-agents",
-        "multiverse": "multiverse",
         "nix-fonts": "nix-fonts",
         "nixpkgs": "nixpkgs_7",
         "nixpkgs-unstable": "nixpkgs-unstable",

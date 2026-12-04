@@ -10,7 +10,6 @@
     inputs.vpn-confinement.nixosModules.default
     inputs.self.nixosModules.system
     ./hardware-configuration.nix
-    ./pins.nix
     ./syncthing.nix
     ./fileserver.nix
     ./cache.nix
