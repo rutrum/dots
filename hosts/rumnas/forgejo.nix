@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, pkgs, ... }:
 let
   secrets = config.sops.secrets;
 in
@@ -17,6 +17,8 @@ in
 
   services.forgejo = {
     enable = true;
+    # 17.x stable line (module default is the 15.x LTS)
+    package = pkgs.forgejo;
     stateDir = "/mnt/raid/services/forgejo";
     database = {
       type = "postgres";
