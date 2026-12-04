@@ -45,6 +45,9 @@
 
     forgejo-cli
 
+    # paseo desktop app (agent orchestrator); CLI comes from agents.nix
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.paseo-desktop
+
     # image editing
     gthumb
     upscayl # ai upscaler
