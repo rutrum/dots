@@ -8,7 +8,6 @@
       config.allowUnfree = true;
       pins = {
         paperless-ngx = "2.20.15";
-        jellyfin = "10.11.11";
         # 26.11 renamed the package: services.forgejo now defaults to
         # pkgs.forgejo-lts, while pkgs.forgejo tracks the 17.x line.
         forgejo-lts = "15.0.10";
