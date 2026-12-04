@@ -29,13 +29,13 @@
     # rutrum already has root via sudo/wheel, so this is not a real escalation.
     extra-trusted-users = [ "rutrum" ];
 
-    # local binary cache: nix-serve on rumnas. Reached over the tailnet so it
+    # local binary cache: harmonia on rumnas. Reached over the tailnet so it
     # works for both LAN and VPN clients without opening :9999 on the firewall.
     extra-substituters = [
       "http://rumnas.lynx-chromatic.ts.net:9999"
     ];
     trusted-public-keys = [
-      # nix-serve's signing key (literally named "key-name")
+      # cache signing key (literally named "key-name"), served by harmonia
       "key-name:tXEK2NB+ic7kY8f+FgQ2kqZ/aY8HLuDdLsvKB68cuKU="
     ];
 
