@@ -1,4 +1,4 @@
-{ ... }: {
+{ config, lib, ... }: {
   # openFirewall removed: Caddy-only, reached via paperless.rum.internal
 
   # NOTE: the PAPERLESS_AI_* settings below are 3.x-only and are ignored while
@@ -31,4 +31,18 @@
       PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT = "http://local-ai.rum.internal/v1";
     };
   };
+
+  # 26.11's module pre-start runs `document_index reindex --if-needed` (a
+  # 3.x-only flag) on every paperless-scheduler start. On the pinned 2.20.15
+  # that aborts the unit, and paperless-web/consumer Requires it, so the whole
+  # app stays down. Keep the migrate-on-version-change behavior, drop the 3.x
+  # reindex. TODO: remove with the 3.x migration / pin removal (./pins.nix).
+  systemd.services.paperless-scheduler.preStart = lib.mkForce ''
+    versionFile="${config.services.paperless.dataDir}/src-version"
+    version=$(cat "$versionFile" 2>/dev/null || echo 0)
+    if [[ $version != ${config.services.paperless.package.version} ]]; then
+      ${lib.getExe config.services.paperless.package} migrate
+      echo ${config.services.paperless.package.version} > "$versionFile"
+    fi
+  '';
 }
