@@ -6,8 +6,6 @@
 {
   # Base system config for all NixOS configurations
 
-  # TODO: create wayland/xorg/DE modules
-
   imports = [
     inputs.sops-nix.nixosModules.sops
     inputs.flatpaks.nixosModules.default
@@ -107,9 +105,4 @@
     LC_TIME = "en_US.UTF-8";
   };
 
-  # Configure keymap in X11
-  services.xserver.xkb = {
-    layout = "us";
-    variant = "";
-  };
 }

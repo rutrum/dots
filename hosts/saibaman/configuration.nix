@@ -3,6 +3,7 @@
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 {
   config,
+  lib,
   pkgs,
   inputs,
   ...
@@ -14,6 +15,10 @@
 
     inputs.self.nixosModules.system
   ];
+
+  # Headless VPS: nothing declares flatpaks, and the shared module's
+  # flatpak would otherwise assert on a missing xdg portal.
+  services.flatpak.enable = lib.mkForce false;
 
   services.openssh = {
     enable = true;
@@ -34,15 +39,6 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.hostName = "saibaman"; # Define your hostname.
-  #networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
-  # Enable the X11 windowing system.
-  services.xserver.enable = true;
-
-  # Enable the Cinnamon Desktop Environment.
-  services.xserver.displayManager.lightdm.enable = true;
-  services.xserver.desktopManager.cinnamon.enable = true;
-
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.rutrum = {
     isNormalUser = true;

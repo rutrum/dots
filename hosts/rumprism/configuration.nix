@@ -57,17 +57,9 @@
   # GPU stuff
   hardware.graphics.enable = true;
 
-  # Enable the X11 windowing system.
-  # Look into wayland display manager
-  services.xserver.enable = true;
-  services.xserver.displayManager.lightdm.enable = true;
-  services.xserver.desktopManager.cinnamon.enable = true;
-
   # new wayland wm stuff
   programs.niri.enable = true;
   programs.waybar.enable = true;
-
-  services.xserver.videoDrivers = [ "modesetting" ];
 
   services.logind.settings.Login = {
     IdleAction = "hybrid-sleep";
@@ -83,9 +75,6 @@
     alsa.support32Bit = true;
     pulse.enable = true;
   };
-
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.xserver.libinput.enable = true;
 
   environment.systemPackages = with pkgs; [
     fuzzel # app launcher for wayland

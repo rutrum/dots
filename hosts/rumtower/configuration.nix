@@ -52,10 +52,6 @@
       port = 10555;
     };
 
-    xserver.enable = true;
-    # maybe revisit when cursor bug is fixed
-    #displayManager.gdm.enable = true;
-    #desktopManager.gnome.enable = true;
     displayManager.sddm.enable = true;
     displayManager.sddm.wayland.enable = true;
     desktopManager.plasma6.enable = true;

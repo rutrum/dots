@@ -4,6 +4,8 @@
   ...
 }:
 {
+  # Not X11 — services.xserver.videoDrivers is still how the NVIDIA kernel
+  # modules get selected in NixOS.
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia-container-toolkit.enable = true;

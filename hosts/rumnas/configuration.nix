@@ -197,12 +197,13 @@
       '';
     };
 
-    xserver = {
-      enable = true;
-      desktopManager.cinnamon.enable = true;
-      displayManager.lightdm.enable = true;
-    };
   };
+
+  # Home-manager (gui profile) declares flatpaks (zen browser), so the flatpak
+  # service stays on. The cinnamon desktop leftover used to satisfy the
+  # portal requirement; enable it explicitly now.
+  xdg.portal.enable = true;
+  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
   programs = {
     mosh.enable = true;
@@ -278,8 +279,6 @@
       ${pkgs.ethtool}/bin/ethtool -K enp39s0 rx-udp-gro-forwarding on rx-gro-list off || true
     '';
   };
-
-  services.displayManager.defaultSession = "cinnamon";
 
   users = {
     users.reolink = {
