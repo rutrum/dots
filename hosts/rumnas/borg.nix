@@ -54,6 +54,10 @@ in
         # Consistent SQLite snapshot written by the preHook below; the live
         # db.sqlite3 is excluded (see patterns).
         "/mnt/raid/backups/paperless-db"
+        # Pocket ID: SQLite snapshot (see preHook below). Its signing keys and
+        # passkey DB are unrecoverable elsewhere; losing them breaks every
+        # app's OIDC client registration.
+        "/mnt/raid/backups/pocket-id-db"
         # Joplin's item storage is a podman volume (see hosts/rumnas/joplin.nix).
         "/var/lib/containers/storage/volumes/joplin-data/_data"
         "/mnt/raid/backups/forgejo"
@@ -83,7 +87,10 @@ in
       doInit = false;
       repo = "ssh://jju2y3ar@jju2y3ar.repo.borgbase.com/./repo";
       # preHook writes the DB snapshot here; ProtectSystem=strict needs this.
-      readWritePaths = [ "/mnt/raid/backups/paperless-db" ];
+      readWritePaths = [
+        "/mnt/raid/backups/paperless-db"
+        "/mnt/raid/backups/pocket-id-db"
+      ];
       # Online backup API -> consistent snapshot under concurrent writes.
       # `.timeout` matters: celery beat can hold a write lock at 00:00 and
       # sqlite3's default busy timeout is 0, which aborts the whole borg run.
@@ -95,6 +102,17 @@ in
           ".backup '/mnt/raid/backups/paperless-db/db.sqlite3.snapshot.tmp'"
         mv /mnt/raid/backups/paperless-db/db.sqlite3.snapshot.tmp \
           /mnt/raid/backups/paperless-db/db.sqlite3.snapshot
+        # Pocket ID: same snapshot pattern, all DBs in its data dir.
+        for db in /var/lib/pocket-id/*.db; do
+          [ -e "$db" ] || continue
+          name=$(basename "$db" .db)
+          ${pkgs.sqlite}/bin/sqlite3 \
+            -cmd ".timeout 300000" \
+            "$db" \
+            ".backup '/mnt/raid/backups/pocket-id-db/$name.snapshot.tmp'"
+          mv "/mnt/raid/backups/pocket-id-db/$name.snapshot.tmp" \
+            "/mnt/raid/backups/pocket-id-db/$name.snapshot"
+        done
       '';
       environment = {
         BORG_RSH = "ssh -i /var/lib/borg/.ssh/id_ed25519";
@@ -113,9 +131,10 @@ in
     requires = [ "vikunja-db-dump.service" ];
   };
 
-  # Snapshot dir for the paperless DB preHook dump (runs as the borg user).
+  # Snapshot dirs for the borg preHook dumps (run as the borg user).
   systemd.tmpfiles.rules = [
     "d /mnt/raid/backups/paperless-db 0700 borg borg - -"
+    "d /mnt/raid/backups/pocket-id-db 0700 borg borg - -"
   ];
 
   # Grant CAP_DAC_READ_SEARCH to borg backup services

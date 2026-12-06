@@ -9,7 +9,7 @@
     services.homepage-dashboard = {
       enable = true;
       listenPort = 8181;
-      allowedHosts = "localhost:8181,127.0.0.1:8181,rum.internal";
+      allowedHosts = "localhost:8181,127.0.0.1:8181,rum.internal,internal.rutrum.net";
       openFirewall = false; # handled by caddy
 
       settings = {
@@ -31,7 +31,7 @@
             {
               "AdGuard Home" = {
                 icon = "adguard-home";
-                href = "http://adguard.rum.internal";
+                href = "https://adguard.internal.rutrum.net";
                 description = "Local DNS and ad blocker";
               };
             }
@@ -42,35 +42,35 @@
             {
               Grafana = {
                 icon = "grafana";
-                href = "http://grafana.rum.internal";
+                href = "https://grafana.internal.rutrum.net";
                 description = "Data visualization";
               };
             }
             {
               Prometheus = {
                 icon = "prometheus";
-                href = "http://prometheus.rum.internal";
+                href = "https://prometheus.internal.rutrum.net";
                 description = "Metrics database";
               };
             }
             {
               Alertmanager = {
                 icon = "alertmanager";
-                href = "http://alertmanager.rum.internal";
+                href = "https://alertmanager.internal.rutrum.net";
                 description = "Alert routing";
               };
             }
             {
               ntfy = {
                 icon = "ntfy";
-                href = "http://ntfy.rum.internal";
+                href = "https://ntfy.internal.rutrum.net";
                 description = "Notifications";
               };
             }
             {
               "Home Assistant" = {
                 icon = "home-assistant";
-                href = "http://hass.rum.internal";
+                href = "https://hass.internal.rutrum.net";
                 description = "Home automation";
               };
             }
@@ -95,15 +95,22 @@
             {
               "WeatherStar 4000+" = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/weatherstar-4000-plus.webp";
-                href = "http://weatherstar.rum.internal";
+                href = "https://weatherstar.internal.rutrum.net";
                 description = "Retro 90s Weather Channel";
               };
             }
             {
               Forgejo = {
                 icon = "forgejo";
-                href = "http://forgejo.rum.internal";
+                href = "https://forgejo.internal.rutrum.net";
                 description = "Git forge";
+              };
+            }
+            {
+              "Pocket ID" = {
+                icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/pocket-id.webp";
+                href = "https://pocket-id.internal.rutrum.net";
+                description = "OIDC / passkey sign-in";
               };
             }
           ];
@@ -113,42 +120,42 @@
             {
               Sonarr = {
                 icon = "sonarr";
-                href = "http://sonarr.rum.internal";
+                href = "https://sonarr.internal.rutrum.net";
                 description = "TV fetcher";
               };
             }
             {
               Radarr = {
                 icon = "radarr";
-                href = "http://radarr.rum.internal";
+                href = "https://radarr.internal.rutrum.net";
                 description = "Movie fetcher";
               };
             }
             {
               Prowlarr = {
                 icon = "prowlarr";
-                href = "http://prowlarr.rum.internal";
+                href = "https://prowlarr.internal.rutrum.net";
                 description = "Indexer";
               };
             }
             {
               Lidarr = {
                 icon = "lidarr";
-                href = "http://lidarr.rum.internal";
+                href = "https://lidarr.internal.rutrum.net";
                 description = "Music fetcher";
               };
             }
             {
               qBittorrent = {
                 icon = "qbittorrent";
-                href = "http://qbittorrent.rum.internal";
+                href = "https://qbittorrent.internal.rutrum.net";
                 description = "Torrent client";
               };
             }
             {
               ErsatzTV = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons/svg/ersatztv.svg";
-                href = "http://ersatztv.rum.internal";
+                href = "https://ersatztv.internal.rutrum.net";
                 description = "Stream TV channels";
               };
             }
@@ -159,7 +166,7 @@
             {
               "LocalAI (rumnas)" = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/localai.webp";
-                href = "http://local-ai.rum.internal";
+                href = "https://local-ai.internal.rutrum.net";
                 description = "Local LLM inference server";
               };
             }
@@ -173,21 +180,21 @@
             {
               "Hermes AI" = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/hermes-agent.webp";
-                href = "http://hermes.rum.internal";
+                href = "https://hermes.internal.rutrum.net";
                 description = "Local AI agent";
               };
             }
             {
               "Hermes WebUI" = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/hermes-agent.webp";
-                href = "http://hermes-webui.rum.internal";
+                href = "https://hermes-webui.internal.rutrum.net";
                 description = "Web chat UI for the Hermes agent";
               };
             }
             {
               LiteLLM = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/litellm.webp";
-                href = "http://litellm.rum.internal/ui";
+                href = "https://litellm.internal.rutrum.net/ui";
                 description = "AI gateway";
               };
             }
@@ -198,84 +205,84 @@
             {
               Vikunja = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/vikunja.webp";
-                href = "http://vikunja.rum.internal";
+                href = "https://vikunja.internal.rutrum.net";
                 description = "Task manager";
               };
             }
             {
               Immich = {
                 icon = "immich";
-                href = "http://immich.rum.internal";
+                href = "https://immich.internal.rutrum.net";
                 description = "Photo gallery";
               };
             }
             {
               Pipances = {
                 icon = "pipances";
-                href = "http://pipances.rum.internal";
+                href = "https://pipances.internal.rutrum.net";
                 description = "Photo gallery";
               };
             }
             {
               "Calibre Web" = {
                 icon = "calibre-web";
-                href = "http://calibre-web.rum.internal";
+                href = "https://calibre-web.internal.rutrum.net";
                 description = "Book browser";
               };
             }
             {
               RomM = {
                 icon = "romm";
-                href = "http://romm.rum.internal";
+                href = "https://romm.internal.rutrum.net";
                 description = "Game manager";
               };
             }
             {
               Jellyfin = {
                 icon = "jellyfin";
-                href = "http://jellyfin.rum.internal";
+                href = "https://jellyfin.internal.rutrum.net";
                 description = "Home media server";
               };
             }
             {
               Paperless = {
                 icon = "paperless-ngx";
-                href = "http://paperless.rum.internal";
+                href = "https://paperless.internal.rutrum.net";
                 description = "Document organization";
               };
             }
             {
               NocoDB = {
                 icon = "nocodb";
-                href = "http://nocodb.rum.internal";
+                href = "https://nocodb.internal.rutrum.net";
                 description = "No code database";
               };
             }
             {
               Mealie = {
                 icon = "mealie";
-                href = "http://mealie.rum.internal";
+                href = "https://mealie.internal.rutrum.net";
                 description = "Recipe manager";
               };
             }
             {
               FreshRSS = {
                 icon = "freshrss";
-                href = "http://freshrss.rum.internal";
+                href = "https://freshrss.internal.rutrum.net";
                 description = "RSS feed aggregator";
               };
             }
             {
               LubeLogger = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/lubelogger.webp";
-                href = "http://lubelogger.rum.internal";
+                href = "https://lubelogger.internal.rutrum.net";
                 description = "Vehicle maintenance tracker";
               };
             }
             {
               "Joplin Server" = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/joplin.webp";
-                href = "http://joplin.rum.internal";
+                href = "https://joplin.internal.rutrum.net";
                 description = "Notes sync server";
               };
             }

@@ -14,6 +14,8 @@
     ./fileserver.nix
     ./cache.nix
     ./openrgb.nix
+    ./pocket-id.nix
+    ./grafana.nix
     ./immich.nix
     ./adguardhome.nix
     ./arr.nix
@@ -60,23 +62,6 @@
       meilisearch.enable = true;
       extraEnvironment = {
         PORT = "8090";
-      };
-    };
-
-    grafana = {
-      enable = true;
-      settings = {
-        server = {
-          http_addr = "0.0.0.0";
-          http_port = 3000;
-          domain = "grafana.rum.internal";
-        };
-
-        security = {
-          allow_embedding = true;
-          cookie_samesite = "disabled";
-          secret_key = "$__file{${config.sops.secrets."grafana/secret_key".path}}";
-        };
       };
     };
 
@@ -207,11 +192,6 @@
 
   programs = {
     mosh.enable = true;
-  };
-
-  sops.secrets."grafana/secret_key" = {
-    owner = "grafana";
-    restartUnits = [ "grafana.service" ];
   };
 
   # stop sleeping/hibernating/suspend
