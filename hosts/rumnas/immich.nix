@@ -1,4 +1,5 @@
-{ ... }: {
+{ config, ... }:
+{
   services.caddyProxy.services.immich.port = 2283;
   services.caddyProxy.services.kiosk.port = 9019;
 
@@ -7,10 +8,37 @@
 
     host = "0.0.0.0";
     port = 2283;
-    # openFirewall = true; # Caddy-only: reached via immich.rum.internal
+    # openFirewall = true; # Caddy-only: reached via immich.internal.rutrum.net
     accelerationDevices = null;
 
     mediaLocation = "/mnt/raid/immich";
+
+    # SSO via Pocket ID. These keys are rendered to /run/immich/config.json,
+    # which OVERRIDES what the admin UI stores in the database on every
+    # restart — change OAuth settings here, not in the Immich UI.
+    settings = {
+      server.externalDomain = "https://immich.internal.rutrum.net";
+      oauth = {
+        enabled = true;
+        issuerUrl = "https://pocket-id.internal.rutrum.net";
+        clientId._secret = config.sops.secrets."immich/oidc_client_id".path;
+        clientSecret._secret = config.sops.secrets."immich/oidc_client_secret".path;
+        scope = "openid email profile";
+        autoRegister = true;
+        autoLaunch = false; # keep the local-login button visible (break-glass)
+        buttonLabel = "Login with Pocket ID";
+        mobileEnabled = true; # mobile app callback: app.immich:///oauth-callback
+      };
+    };
+  };
+
+  sops.secrets."immich/oidc_client_id" = {
+    owner = "immich";
+    restartUnits = [ "immich-server.service" ];
+  };
+  sops.secrets."immich/oidc_client_secret" = {
+    owner = "immich";
+    restartUnits = [ "immich-server.service" ];
   };
 
   users.users.immich.extraGroups = [

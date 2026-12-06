@@ -20,11 +20,44 @@ in
   # (/var/lib/vikunja/vikunja.db). A past config created an empty postgres DB
   # here that pg_dump backed up for years; if it still exists it's unused.
 
+  # OIDC (Pocket ID). Client ID/secret live in a rendered env template; the
+  # provider key POCKETID fixes the callback path (register in Pocket ID):
+  #   https://vikunja.internal.rutrum.net/auth/openid/pocketid
+  sops.templates."vikunja/oidc.env" = {
+    restartUnits = [ "vikunja.service" ];
+    content = ''
+      VIKUNJA_AUTH_OPENID_ENABLED=true
+      VIKUNJA_AUTH_OPENID_REDIRECT_URL=https://vikunja.internal.rutrum.net/auth/openid/pocketid
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_NAME=PocketID
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_AUTHURL=https://pocket-id.internal.rutrum.net
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_CLIENTID=${config.sops.placeholder."vikunja/oidc_client_id"}
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_CLIENTSECRET=${
+        config.sops.placeholder."vikunja/oidc_client_secret"
+      }
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_SCOPE=openid profile email
+      # Vikunja matches OIDC identities to local accounts by issuer+subject
+      # first; existing local accounts have no linked subject, so without the
+      # fallbacks every OIDC login would mint a brand-new user. These link by
+      # matching the Pocket ID email/username instead.
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_EMAILFALLBACK=true
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_USERNAMEFALLBACK=true
+    '';
+  };
+  sops.secrets."vikunja/oidc_client_id" = {
+    restartUnits = [ "vikunja.service" ];
+  };
+  sops.secrets."vikunja/oidc_client_secret" = {
+    restartUnits = [ "vikunja.service" ];
+  };
+
   services.vikunja = {
     enable = true;
-    frontendScheme = "http";
-    frontendHostname = "vikunja.rum.internal";
-    environmentFiles = [ secrets."vikunja/env".path ];
+    frontendScheme = "https";
+    frontendHostname = "vikunja.internal.rutrum.net";
+    environmentFiles = [
+      secrets."vikunja/env".path
+      config.sops.templates."vikunja/oidc.env".path
+    ];
     # files.basepath (attachments) keeps the module default
     # /var/lib/vikunja/files so the DynamicUser service can write it. The
     # borgbackup job snapshots that directory via vikunja-db-dump below.

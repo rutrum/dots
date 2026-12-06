@@ -10,6 +10,11 @@
     # ENCRYPTION_KEY is loaded from a sops secret via systemd credentials,
     # so it never lands in the world-readable Nix store.
     credentials.ENCRYPTION_KEY = config.sops.secrets."pocket_id".path;
+    # Static admin REST API key (X-API-KEY auth, inherits admin permissions).
+    # Declarative instead of a UI-created key so automation (e.g. creating
+    # OIDC clients for new apps) works without touching the UI. Generate with:
+    #   openssl rand -hex 32
+    credentials.STATIC_API_KEY = config.sops.secrets."pocket-id/static_api_key".path;
     settings = {
       # The issuer URL baked into every OIDC redirect URI. Use the TLS vhost
       # (not the plain-HTTP rum.internal one) so it stays consistent.
@@ -23,6 +28,10 @@
   services.caddyProxy.services.pocket-id.port = 1411;
 
   sops.secrets."pocket_id" = {
+    owner = config.services.pocket-id.user;
+    restartUnits = [ "pocket-id.service" ];
+  };
+  sops.secrets."pocket-id/static_api_key" = {
     owner = config.services.pocket-id.user;
     restartUnits = [ "pocket-id.service" ];
   };

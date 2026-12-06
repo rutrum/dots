@@ -29,10 +29,10 @@ in
     lfs.enable = true;
     settings = {
       server = {
-        DOMAIN = "forgejo.rum.internal";
-        ROOT_URL = "http://forgejo.rum.internal/";
+        DOMAIN = "forgejo.internal.rutrum.net";
+        ROOT_URL = "https://forgejo.internal.rutrum.net/";
         HTTP_PORT = 3333;
-        SSH_DOMAIN = "forgejo.rum.internal";
+        SSH_DOMAIN = "forgejo.internal.rutrum.net";
         SSH_PORT = 2222;
         SSH_LISTEN_PORT = 2222;
         START_SSH_SERVER = true;
@@ -55,4 +55,16 @@ in
   };
 
   networking.firewall.allowedTCPPorts = [ 2222 ];
+
+  # OIDC (Pocket ID) is configured in the admin UI (it lives in the DB, not
+  # app.ini): Site Administration -> Authentication Sources -> Add
+  # Authentication Source. Type OAuth2, name PocketID, provider OpenID
+  # Connect, scopes "openid email profile", discovery URL
+  # https://pocket-id.internal.rutrum.net/.well-known/openid-configuration.
+  # Callback URL to register in Pocket ID:
+  #   https://forgejo.internal.rutrum.net/user/oauth2/PocketID/callback
+  # First OIDC login with a matching email links the existing account.
+  # NOTE: ROOT_URL changed from http://forgejo.rum.internal — http git
+  # remotes need `git remote set-url origin https://forgejo.internal.rutrum.net/<owner>/<repo>.git`
+  # (SSH remotes are unaffected).
 }

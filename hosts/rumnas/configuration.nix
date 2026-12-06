@@ -28,6 +28,7 @@
     ./homepage.nix
     ./home-assistant.nix
     ./paperless.nix
+    ./mealie.nix
     ./forgejo.nix
     ./joplin.nix
     ./vikunja.nix
@@ -62,18 +63,6 @@
       meilisearch.enable = true;
       extraEnvironment = {
         PORT = "8090";
-      };
-    };
-
-    mealie = {
-      enable = true;
-      port = 9000;
-      settings = {
-        OPENAI_BASE_URL = "http://local-ai.rum.internal/v1";
-        OPENAI_API_KEY = "local-ai-dummy-key";
-        OPENAI_MODEL = "gemma-4-12b-it-qat-q4_0";
-        OPENAI_WORKERS = "2";
-        OPENAI_ENABLE_IMAGE_SERVICES = "true";
       };
     };
 
@@ -127,7 +116,6 @@
         grafana.port = 3000;
         prometheus.port = 9090;
         alertmanager.port = 9093;
-        mealie.port = 9000;
         ntfy.port = 8888;
         jellyfin.port = 8096;
         ersatztv.port = 8409;

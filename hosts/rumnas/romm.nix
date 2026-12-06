@@ -14,7 +14,10 @@ in
   services.caddyProxy.services.romm.port = 8087;
 
   sops.secrets = {
-    "romm/env".owner = "root";
+    "romm/env" = {
+      owner = "root";
+      restartUnits = [ "podman-romm.service" ];
+    };
   };
 
   systemd.services = inputs.self.lib.mkPodmanNetwork config "romm";
@@ -39,6 +42,17 @@ in
         HASHEOUS_API_ENABLED = "true";
         LAUNCHBOX_API_ENABLED = "true";
         ENABLE_SCHEDULED_UPDATE_LAUNCHBOX_METADATA = "true";
+
+        # OIDC (Pocket ID). Add these two lines to the "romm/env" sops file
+        # (they are secrets, so not set here):
+        #   OIDC_CLIENT_ID=<client id from Pocket ID>
+        #   OIDC_CLIENT_SECRET=<client secret from Pocket ID>
+        # Local logins still work; first OIDC login links by matching email.
+        OIDC_ENABLED = "true";
+        OIDC_PROVIDER = "pocketid";
+        OIDC_PROVIDER_NAME = "Pocket ID";
+        OIDC_REDIRECT_URI = "https://romm.internal.rutrum.net/api/oauth/openid";
+        OIDC_SERVER_APPLICATION_URL = "https://pocket-id.internal.rutrum.net";
       };
       environmentFiles = [
         "${secrets."romm/env".path}"
