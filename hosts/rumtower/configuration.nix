@@ -11,7 +11,6 @@
     inputs.nix-fonts.nixosModules.default
     inputs.pipances.nixosModules.pipances
     ./hardware-configuration.nix
-    ./syncthing.nix
 
     # monitoring
     ./prometheus.nix
@@ -31,6 +30,16 @@
   ];
 
   networking.hostName = "rumtower";
+
+  services.syncthing = {
+    enable = true;
+    user = "rutrum";
+    dataDir = "/home/rutrum/sync";
+    openDefaultPorts = true;
+
+    settings.folders.notes.path = "/mnt/barracuda/notes";
+  };
+
   networking.hosts."192.168.50.3" = [
     "rumnas"
     "rum.internal"

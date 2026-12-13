@@ -10,7 +10,6 @@
     inputs.vpn-confinement.nixosModules.default
     inputs.self.nixosModules.system
     ./hardware-configuration.nix
-    ./syncthing.nix
     ./fileserver.nix
     ./cache.nix
     ./openrgb.nix
@@ -58,6 +57,15 @@
   ];
 
   networking.hostName = "rumnas";
+
+  services.syncthing = {
+    enable = true;
+    user = "rutrum";
+    dataDir = "/home/rutrum/sync";
+    openDefaultPorts = true;
+
+    settings.folders.notes.path = "/mnt/raid/homes/rutrum/notes";
+  };
 
   services = {
     ntfy-sh = {

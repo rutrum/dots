@@ -19,18 +19,8 @@
     user = "rutrum";
     dataDir = "/home/rutrum/sync";
     openDefaultPorts = true;
-    settings = {
-      folders = {
-        notes = {
-          id = "mqkjy-xoe93";
-          path = "/home/rutrum/notes";
-          devices = [
-            "pixel7"
-            "rumtower"
-          ];
-        };
-      };
-    };
+
+    settings.folders.notes.path = "/home/rutrum/notes";
   };
 
   hardware.bluetooth = {
