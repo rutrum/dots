@@ -47,10 +47,37 @@ description: |
    Add `services.caddyProxy.services.<name>.port = <port>;` to the app file. The `caddy-proxy` module auto-generates both `http://<name>.rum.internal` and `https://<name>.internal.rutrum.net` virtual hosts. No manual DNS records needed.
    For apps with a DNS-rebinding/Origin guard, `caddyProxy` alone is not enough — use manual `caddy.virtualHosts` with `header_up Host` / `header_up Origin`.
 
-9. Add to homepage dashboard
+9. Wire up SSO (Pocket ID OIDC)
+   Pocket ID (`hosts/rumnas/pocket-id.nix`) is the SSO provider for user-facing
+   apps. Issuer URL: `https://pocket-id.internal.rutrum.net`; discovery doc:
+   `https://pocket-id.internal.rutrum.net/.well-known/openid-configuration`;
+   usual scope: `openid email profile`.
+   - Register an OIDC client in Pocket ID with the app's callback URL (from
+     the app's docs; e.g. mealie: `https://mealie.internal.rutrum.net/login`,
+     vikunja: `https://vikunja.internal.rutrum.net/auth/openid/pocketid`).
+     The static admin API key (sops `pocket-id/static_api_key`, sent as
+     `X-API-KEY`) also allows creating clients via REST instead of the UI.
+   - Ask the user to add `<app>/oidc_client_id` and `<app>/oidc_client_secret`
+     to `secrets/secrets.yaml` via `sops edit` — never edit that file
+     yourself.
+   - Wire the secrets into the app module, matching its config style:
+     - env-file modules (mealie, vikunja): `sops.templates."<app>/oidc.env"`
+       with `config.sops.placeholder."<app>/oidc_*"`, passed via
+       `credentialsFile` / `environmentFiles`; non-secret OIDC options go in
+       `settings` or env vars.
+     - modules with `_secret` options (immich):
+       `clientId._secret = config.sops.secrets."immich/oidc_client_id".path;`
+   - Set `restartUnits` on the secrets/templates so the service restarts on
+     rotation.
+   - Keep local password login as break-glass: no auto-redirect
+     (`autoLaunch = false` in immich; mealie leaves `ALLOW_PASSWORD_LOGIN`
+     at its default true).
+   - Working examples: `hosts/rumnas/{mealie,vikunja,immich,romm,forgejo}.nix`.
+
+10. Add to homepage dashboard
    Add a tile to `hosts/rumnas/homepage.nix` under the right category. Existing categories: `Networking`, `Monitoring`, `Misc`, `Downloads`, `AI`, `Libraries`, `Cloud Hosted`, `Managed Services`.
 
-10. Handle additional concerns as needed
+11. Handle additional concerns as needed
    - Podman network: `systemd.services = inputs.self.lib.mkPodmanNetwork config "<name>";` and `networks = ["<name>"]` on each container.
    - Database: `services.postgresql.ensureDatabases` / `ensureUsers`, or ship a bundled DB container.
    - User/group: Add system users or group memberships (`users.users.<app>.extraGroups`).
@@ -60,7 +87,7 @@ description: |
    - Custom package: Build in `packages/<name>.nix` and reference via `flake.packages.${pkgs.system}.<name>`.
    - Service ordering: Use `after`/`requires`/`wantedBy` on systemd services when one container depends on another or on a native service.
 
-11. Validate
+12. Validate
     ```
     nixos-rebuild build --flake .#<host>
     ```
