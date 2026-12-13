@@ -20,7 +20,7 @@ in
 
   virtualisation.oci-containers.containers = {
     home-assistant = {
-      image = "ghcr.io/home-assistant/home-assistant:2025.5";
+      image = "ghcr.io/home-assistant/home-assistant:2026.11.3";
       ports = [
         "127.0.0.1:8082:8123"
         "127.0.0.1:1400:1400"
@@ -36,6 +36,8 @@ in
       #};
       autoStart = true;
       extraOptions = [
+        # graceful shutdown: HA needs >10s to checkpoint the recorder WAL
+        "--stop-timeout=60"
         # Zigbee (EZSP) radio for ZHA
         "--device=/dev/serial/by-id/usb-Silicon_Labs_HubZ_Smart_Home_Controller_6160054B-if01-port0:/dev/ttyUSB1"
       ];
