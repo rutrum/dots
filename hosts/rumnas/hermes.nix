@@ -26,13 +26,34 @@ in
     extraDependencyGroups = [ "ddgs" ];
 
     settings = {
-      providers.litellm = {
-        base_url = "http://litellm.rum.internal/v1";
-        key_env = "LITELLM_API_KEY";
-        # Pin Hermes to the RTX 4070 instance on rumtower (128K, all-GPU,
-        # ~105 tok/s) rather than the fleet default that rumnas served.
-        default_model = "rumtower/gemma-4-12b-it-qat-q4_0";
-      };
+      # LiteLLM gateway as a NAMED custom provider. Declared under
+      # `custom_providers` rather than `providers.litellm` on purpose: the
+      # WebUI model picker only enumerates named providers from the
+      # `custom_providers:` list — `/api/models/live` reads that list (and its
+      # `key_env`), not the `providers:` dict, so a `providers:`-only entry
+      # yields an empty picker. The `models` allowlist is also required: a
+      # custom endpoint's /v1/models is otherwise trusted as an unfiltered chat
+      # catalog and would surface image/embedding aliases alongside the real
+      # chat models.
+      custom_providers = [
+        {
+          name = "litellm";
+          base_url = "http://litellm.rum.internal/v1";
+          key_env = "LITELLM_API_KEY";
+          # Per-model context_length. Hermes cannot read the window from LiteLLM
+          # (its /v1/models carries no metadata), and for any model other than
+          # the configured default the single `model.context_length` pin is
+          # deliberately ignored — without these it falls back to a bogus 256K
+          # assumption and never compresses before the local server's real limit.
+          # Windows: Bonsai serves 65,536 (set in rumtower's LocalAI model
+          # config), rumnas gemma 128,000, rumtower gemma 131,072.
+          models = {
+            "rumtower/ternary-bonsai-2.5-27b".context_length = 65536;
+            "gemma-4-12b-it-qat-q4_0".context_length = 128000;
+            "rumtower/gemma-4-12b-it-qat-q4_0".context_length = 131072;
+          };
+        }
+      ];
       model = {
         provider = "custom:litellm";
         default = "rumtower/gemma-4-12b-it-qat-q4_0";
