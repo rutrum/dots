@@ -272,7 +272,7 @@ in
         package = pkgs.yaziPlugins.full-border;
         setup = true;
         settings = {
-          type = lib.generators.mkLuaInline "ui.Border.ROUNDED";
+          set = "rounded";
         };
       };
 
