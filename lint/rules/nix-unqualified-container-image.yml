@@ -1,0 +1,29 @@
+# Container image references must be registry-qualified.
+#
+# NixOS oci-containers backends (podman in particular) treat image names
+# without a registry prefix as "short names": podman refuses to pull them
+# unless registries.conf resolves them, which broke deployments here
+# (e.g. hosts/rumnas/home-assistant.nix). Always spell out the registry:
+# docker.io/, ghcr.io/, quay.io/, gcr.io/, lscr.io/, ...
+#
+# Matched: image = "owner/repo:tag"   (no dot in the first path component)
+# Not matched: docker.io/library/postgres:16, ghcr.io/org/app:1.2,
+#              localhost/foo:tag, image values built by interpolation.
+id: nix-unqualified-container-image
+language: nix
+severity: error
+message: 'Container image "$IMG_NAME" is not registry-qualified; podman cannot pull short names. Prefix with the registry (docker.io/, ghcr.io/, ...).'
+rule:
+  pattern:
+    # `image = $IMG` is not valid Nix on its own, so parse the pattern in an
+    # attrset context and select just the binding, not the whole attrset.
+    context: "{ image = $IMG; }"
+    selector: binding
+constraints:
+  IMG:
+    # Strings whose first path component contains no dot (e.g. "owner/repo",
+    # "library/postgres") or bare names with a tag ("postgres:16").
+    regex: ^"[^".]+(/|:)
+transform:
+  # strip the enclosing quotes from the captured string literal
+  IMG_NAME: substring($IMG, startChar=1, endChar=-1)

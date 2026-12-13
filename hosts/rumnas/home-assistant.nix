@@ -42,7 +42,7 @@ in
       networks = [ "home-assistant" ];
     };
     zwave-js = {
-      image = "kpine/zwave-js-server:1.40.2-14.3.6-35e28517";
+      image = "docker.io/kpine/zwave-js-server:3.12.0-15.32.4";
       # ports = [ "8083:3000" ]; # shouldn't be necessary, only home-assistant needs this
       environment = {
         S2_ACCESS_CONTROL_KEY = "7764841BC794A54442E324682A550CEF";

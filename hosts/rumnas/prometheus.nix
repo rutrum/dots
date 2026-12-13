@@ -19,6 +19,10 @@
   # AdGuard Home exporter (no native NixOS module, so containerized)
   # Uses host.containers.internal to reach AdGuard on the host
   virtualisation.oci-containers.containers.adguard-exporter = {
+    # Deliberately left on :latest — the exporter is a long-running scraper
+    # where staying current matters more than pinning; no auto-repull happens
+    # anyway (oci-containers pulls with policy "missing").
+    # ast-grep-ignore: nix-latest-image-tag
     image = "ghcr.io/henrywhitaker3/adguard-exporter:latest";
     ports = [ "127.0.0.1:9618:9618" ]; # loopback-only: prometheus scrapes locally
     environmentFiles = [

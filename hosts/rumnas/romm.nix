@@ -22,7 +22,7 @@ in
   # the containers
   virtualisation.oci-containers.containers = {
     romm = {
-      image = "rommapp/romm:5.4.1";
+      image = "docker.io/rommapp/romm:5.4.1";
       ports = [ "127.0.0.1:8087:8080" ]; # loopback-only: Caddy proxies to it
       volumes = [
         "/mnt/raid/homes/rutrum/romm/library:/romm/library"
@@ -48,7 +48,7 @@ in
       networks = [ "romm" ];
     };
     romm-db = {
-      image = "library/mariadb:12.1.2-ubi"; # official docker images use "library/"
+      image = "docker.io/library/mariadb:12.1.2-ubi"; # official docker images use "library/"
       volumes = [ "romm-db:/var/lib/mysql" ];
       autoStart = true;
       environment = {

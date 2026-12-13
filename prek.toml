@@ -65,4 +65,13 @@ hooks = [
     entry = "nixfmt",
     files = "\\.nix$",
   },
+  {
+    # Custom AST lint rules from lint/sgconfig.yml + lint/rules/ (container
+    # image hygiene: registry-qualified names, no floating :latest tags).
+    id = "ast-grep",
+    name = "ast-grep",
+    language = "system",
+    entry = "ast-grep scan -c lint/sgconfig.yml",
+    files = "\\.nix$",
+  },
 ]

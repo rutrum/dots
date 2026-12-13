@@ -1,0 +1,25 @@
+# Never run a container on a floating :latest tag.
+#
+# :latest tags make deployments non-reproducible: a rebuild can pull a
+# different image, and rollbacks become guesswork. Pin an explicit version
+# or digest instead. If an image genuinely only publishes :latest (or is
+# deliberately kept floating), suppress this rule for that line with:
+#
+#   # ast-grep-ignore: nix-latest-image-tag
+#   image = "ghcr.io/example/foo:latest";
+id: nix-latest-image-tag
+language: nix
+severity: error
+message: 'Container image "$IMG_NAME" uses the floating ":latest" tag; pin an explicit version or digest instead (or suppress with "ast-grep-ignore: nix-latest-image-tag" if tracking latest is intentional).'
+rule:
+  pattern:
+    context: "{ image = $IMG; }"
+    selector: binding
+constraints:
+  IMG:
+    # ":latest" at the end of the string, possibly followed by an
+    # interpolation like "${tag}" instead of a closing quote.
+    regex: ":latest(\\$\\{|\")"
+transform:
+  # strip the enclosing quotes from the captured string literal
+  IMG_NAME: substring($IMG, startChar=1, endChar=-1)

@@ -39,6 +39,10 @@
 
   virtualisation.oci-containers.containers = {
     immich-kiosk = {
+      # Deliberately left on :latest — the kiosk UI should track Immich
+      # styling; no auto-repull happens anyway (oci-containers pulls with
+      # policy "missing").
+      # ast-grep-ignore: nix-latest-image-tag
       image = "ghcr.io/damongolding/immich-kiosk:latest";
       ports = [ "127.0.0.1:9019:3000" ]; # loopback-only: Caddy proxies to it
       environment = {

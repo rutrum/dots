@@ -22,3 +22,7 @@ deploy-nosk:
 # Run git hooks (prek) against all files
 lint:
     prek run --all-files
+
+# Run the custom ast-grep rules only (config: lint/sgconfig.yml)
+sg:
+    ast-grep scan -c lint/sgconfig.yml

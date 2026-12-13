@@ -12,7 +12,7 @@
   # the containers
   virtualisation.oci-containers.containers = {
     nocodb = {
-      image = "nocodb/nocodb:0.264.2";
+      image = "docker.io/nocodb/nocodb:0.264.2";
       ports = [ "127.0.0.1:8081:8080" ]; # loopback-only: Caddy proxies to it
       volumes = [
         "/mnt/barracuda/nocodb/data:/usr/app/data"
@@ -25,7 +25,7 @@
       networks = [ "nocodb" ];
     };
     nocodb-db = {
-      image = "library/postgres:16"; # official docker images use "library/"
+      image = "docker.io/library/postgres:16"; # official docker images use "library/"
       volumes = [ "/mnt/barracuda/nocodb/db:/var/lib/postgresql/data" ];
       # ports = ["5432:5432"];
       autoStart = true;

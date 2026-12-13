@@ -10,7 +10,7 @@
   virtualisation.oci-containers.containers.local-ai = {
     # Pin the release tag (not `latest`): oci-containers pulls with
     # policy "missing", so a `latest` tag would never refresh. Bump to upgrade.
-    image = "localai/localai:v4.12.1-gpu-nvidia-cuda-13";
+    image = "docker.io/localai/localai:v4.12.1-gpu-nvidia-cuda-13";
     autoStart = true;
     environment = {
       THREADS = "16";
