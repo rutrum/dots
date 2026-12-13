@@ -59,15 +59,6 @@
   networking.hostName = "rumnas";
 
   services = {
-    karakeep = {
-      enable = false;
-      browser.enable = true;
-      meilisearch.enable = true;
-      extraEnvironment = {
-        PORT = "8090";
-      };
-    };
-
     ntfy-sh = {
       enable = true;
       settings = {
@@ -183,12 +174,6 @@
   programs = {
     mosh.enable = true;
   };
-
-  # stop sleeping/hibernating/suspend
-  #systemd.targets.sleep.enable = false;
-  #systemd.targets.suspend.enable = false;
-  #systemd.targets.hibernate.enable = false;
-  #systemd.targets.hybrid-sleep.enable = false;
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
