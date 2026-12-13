@@ -67,11 +67,11 @@ hooks = [
   },
   {
     # Custom AST lint rules from lint/sgconfig.yml + lint/rules/ (container
-    # image hygiene: registry-qualified names, no floating :latest tags).
+    # image hygiene for *.nix, key naming/depth for secrets/*.yaml).
     id = "ast-grep",
     name = "ast-grep",
     language = "system",
     entry = "ast-grep scan -c lint/sgconfig.yml",
-    files = "\\.nix$",
+    files = "(\\.nix$|secrets/.*\\.yaml$)",
   },
 ]

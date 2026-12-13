@@ -1,18 +1,17 @@
 # ast-grep configuration — https://ast-grep.github.io
 #
 # Custom lint rules live in ./rules/ next to this file (one YAML file per
-# rule; ruleDirs are resolved relative to this config). The Nix tree-sitter
-# grammar ships with ast-grep itself, so no custom-language setup is needed;
-# `language: nix` works out of the box for *.nix files.
+# rule; ruleDirs are resolved relative to this config). The Nix and YAML
+# tree-sitter grammars ship with ast-grep itself, so no custom-language
+# setup is needed; `language: nix` and `language: yaml` work out of the box.
+# Rules can restrict themselves to certain files with a `files:` glob (the
+# sops rules only scan secrets/*.yaml).
 #
 # Run manually with:  ast-grep scan -c lint/sgconfig.yml   (or: just sg)
 # Wired into prek as the "ast-grep" local hook (see prek.toml).
 #
-# Per-line opt-outs are allowed with a suppression comment on the line
-# BEFORE the match, naming the rule:
-#
-#   # ast-grep-ignore: nix-latest-image-tag
-#   image = "ghcr.io/example/foo:latest";
+# Per-line opt-outs are allowed with an `ast-grep-ignore` comment on the
+# line BEFORE the match, naming the rule id.
 #
 # Avoid blanket file ignores unless there is a good reason (see the
 # rules/ README-style comments for the intended scope of each rule).

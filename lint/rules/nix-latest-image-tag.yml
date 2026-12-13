@@ -3,10 +3,9 @@
 # :latest tags make deployments non-reproducible: a rebuild can pull a
 # different image, and rollbacks become guesswork. Pin an explicit version
 # or digest instead. If an image genuinely only publishes :latest (or is
-# deliberately kept floating), suppress this rule for that line with:
+# deliberately kept floating), suppress this line with an `ast-grep-ignore`
+# comment naming this rule id.
 #
-#   # ast-grep-ignore: nix-latest-image-tag
-#   image = "ghcr.io/example/foo:latest";
 id: nix-latest-image-tag
 language: nix
 severity: error

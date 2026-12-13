@@ -1,0 +1,60 @@
+# SOPS YAML key hygiene for secrets/*.yaml.
+#
+# The sops YAML files are the source of truth for key names; sops-nix maps
+# each key path to the runtime file /run/secrets/<key>, so keys should read
+# like filesystem paths: kebab-case, namespaced under a service (at least
+# two levels deep, e.g. borg: { rumnas-borgbase-passphrase: ... }).
+#
+# The Nix side references these keys (sops.secrets."romm/auth-secret-key"),
+# and the build fails at manifest validation if the two ever diverge.
+#
+# Everything under the top-level `sops:` metadata mapping is exempt from both
+# rules — that is sops's own bookkeeping (gcp_kms, unencrypted_suffix,
+# sops: age: [ recipient: ... ]), not our keys.
+---
+id: sops-yaml-kebab-key
+language: yaml
+severity: error
+message: 'SOPS key "$KEY" must be kebab-case (lowercase, hyphen-separated).'
+files:
+  - "**/secrets/*.yaml"
+rule:
+  kind: block_mapping_pair
+  has:
+    field: key
+    all:
+      - pattern: $KEY
+      - regex: '[_A-Z]'
+  not:
+    inside:
+      kind: block_mapping_pair
+      stopBy: end
+      has:
+        field: key
+        regex: ^sops$
+---
+# A secret must never live directly at the top level: it has to sit under a
+# service namespace so the two-layer shape <service>/<key-name> is preserved.
+# A top-level pair whose value is a mapping is just a service group — fine.
+# Top-level scalar values (old smb_credentials, bore) are the violation.
+id: sops-yaml-top-level-secret
+language: yaml
+severity: error
+message: 'SOPS key "$KEY" sits at the top level; namespace it under a service (<service>/<key-name>).'
+files:
+  - "**/secrets/*.yaml"
+rule:
+  all:
+    - kind: block_mapping_pair
+    - has:
+        field: key
+        pattern: $KEY
+    - not:
+        has:
+          field: value
+          has:
+            kind: block_mapping
+    - not:
+        inside:
+          kind: block_mapping_pair
+          stopBy: end
