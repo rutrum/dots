@@ -16,6 +16,14 @@
       THREADS = "16";
       DEBUG = "false";
       LOCALAI_ADDRESS = ":8089";
+      # The RTX 4070 is 12 GB and cannot hold both the 12B gemma (~9.8 GB
+      # resident) and Ternary-Bonsai 2.5 27B (weights + mmproj ~8.6 GB; ~10.4 GB
+      # at a 32k context, ~11.8 GB at 64k). Without this, a request for Bonsai
+      # while gemma is loaded fails with `cudaMalloc failed: out of memory`.
+      # LRU-evict the least-recently-used backend once the limit is exceeded,
+      # so asking for Bonsai unloads gemma and vice versa. (The older
+      # LOCALAI_SINGLE_ACTIVE_BACKEND flag is deprecated in favour of this.)
+      LOCALAI_MAX_ACTIVE_BACKENDS = "1";
     };
     # Model storage on the NVMe (~815 GB free): model loads are
     # latency-sensitive, and the disk has plenty of room now.

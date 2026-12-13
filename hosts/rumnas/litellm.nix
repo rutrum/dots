@@ -43,6 +43,21 @@ in
           };
         }
         {
+          # PrismML Ternary-Bonsai 2.5 27B — a ternary (1.58-bit / Q2_0)
+          # quantization of Qwen3.6-27B hybrid attention, served by rumtower's
+          # LocalAI via the PrismML llama.cpp fork backend (stock llama.cpp has
+          # no Q1_0/Q2_0 kernels). The `rumtower/*` wildcard below would route
+          # this anyway, but a named, discoverable entry puts it in clients'
+          # model pickers (e.g. Hermes `/model`). Select it as
+          # "rumtower/ternary-bonsai-2.5-27b".
+          model_name = "rumtower/ternary-bonsai-2.5-27b";
+          litellm_params = {
+            model = "openai/ternary-bonsai-2.5-27b";
+            api_base = "http://rumtower.local-ai.rum.internal/v1";
+            api_key = "local-ai-dummy-key"; # local-ai does not authenticate
+          };
+        }
+        {
           # Everything the rumtower LocalAI serves. Ask for it as
           # "rumtower/<model>" (e.g. "rumtower/qwen3.5-9b-dflash"); LiteLLM
           # strips the "rumtower/" prefix before the upstream call, so a model
