@@ -25,7 +25,7 @@
 | rumnas | Home Server/NAS | RAID (btrfs at /mnt/raid), NVIDIA GPU, runs containerized services |
 | rumtower | Gaming/Workstation | KDE Plasma + SDDM Wayland, PostgreSQL, CIFS mount |
 | rumprism | Laptop | Intel iGPU, Niri Wayland experimental |
-| saibaman | Remote Gateway | Borg backup destination |
+| saibaman | WIP remote gateway | Borg backup destination |
 | nosk | VPS | Nextcloud, static sites (rutrum.net, stringcase.org) |
 | rumpi | 3D Printer | OctoPrint (mostly unused) |
 | standalone | Home Manager only | User config only |
