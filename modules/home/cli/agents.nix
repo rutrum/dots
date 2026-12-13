@@ -28,8 +28,8 @@ in
   home.packages =
     with pkgs;
     [
-      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
-      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
+      flake.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
+      flake.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
       nodejs
       tera-cli
       flake.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.qmd

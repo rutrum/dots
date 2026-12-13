@@ -2,8 +2,7 @@
   pkgs,
   lib,
   config,
-  inputs,
-  perSystem,
+  pkgs-unstable,
   ...
 }:
 {
@@ -11,7 +10,7 @@
     programs = {
       zed-editor = {
         enable = true;
-        package = perSystem.nixpkgs-unstable.zed-editor;
+        package = pkgs-unstable.zed-editor;
         extensions = [
           "nix"
           "justfile"

@@ -1,7 +1,6 @@
 { ... }: {
   programs.git = {
     enable = true;
-    # TODO: set these in config and reference
     settings = {
       user.email = "dave@rutrum.net";
       user.name = "rutrum";
