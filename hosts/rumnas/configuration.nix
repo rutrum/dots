@@ -24,6 +24,8 @@
     ./nocodb.nix
     ./calibre-web.nix
     ./romm.nix
+    ./grimmory.nix
+    ./altero.nix
     ./freshrss.nix
     ./homepage.nix
     ./home-assistant.nix
