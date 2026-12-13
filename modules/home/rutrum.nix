@@ -98,32 +98,6 @@
       };
     };
 
-    # TODO: these should probably all be in cli/default
-    home.packages = with pkgs; [
-      appimage-run
-      distrobox
-      pdftk
-
-      # networking
-      dig
-      #dnsutils
-      lftp # ftps client
-      lynx # terminal browser for xdg-open
-
-      # nix
-      nix-tree # look at nix package dependencies
-
-      # vikunja
-      flake.packages.${pkgs.stdenv.hostPlatform.system}.vja
-
-      # fonts
-      nerd-fonts.iosevka
-      nerd-fonts.iosevka-term
-      nerd-fonts.iosevka-term-slab
-      noto-fonts-color-emoji
-    ];
-
-    # TODO: this should be removed
     # This value determines the Home Manager release that your
     # configuration is compatible with. This helps avoid breakage
     # when a new Home Manager release introduces backwards

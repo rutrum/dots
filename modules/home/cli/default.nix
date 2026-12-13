@@ -2,6 +2,7 @@
   pkgs,
   config,
   pkgs-unstable,
+  flake,
   ...
 }:
 {
@@ -16,7 +17,7 @@
 
   catppuccin = {
     btop.enable = true;
-    #eza.enable = true;
+    eza.enable = true;
     zellij.enable = true;
   };
 
@@ -84,8 +85,6 @@
     # file system
     gdu # tui to explore directory sizes
     tree
-    # (ueberzugpp removed: yazi renders images itself, and alacritty falls
-    # back to built-in chafa art anyway, so it was never used)
     fd
 
     # RIIR
@@ -120,8 +119,21 @@
     csvlens # csv tui
     slumber # rest client
     gh # GitHub CLI
-  ];
 
-  home.sessionVariables = {
-  };
+    # misc
+    appimage-run
+    distrobox
+    pdftk
+
+    # networking
+    dig
+    lftp # ftps client
+    lynx # terminal browser for xdg-open
+
+    # nix
+    nix-tree # look at nix package dependencies
+
+    # vikunja cli
+    flake.packages.${pkgs.stdenv.hostPlatform.system}.vja
+  ];
 }

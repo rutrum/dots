@@ -28,6 +28,12 @@
           vlc
           anki-bin
           sxiv
+
+          # fonts
+          nerd-fonts.iosevka
+          nerd-fonts.iosevka-term
+          nerd-fonts.iosevka-term-slab
+          noto-fonts-color-emoji
         ];
 
         catppuccin.kitty.enable = true;
