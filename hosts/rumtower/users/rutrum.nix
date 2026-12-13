@@ -34,6 +34,9 @@
     # graphical applications
     simple-scan
 
+    # offline speech-to-text dictation (local whisper models)
+    anomaly-hex
+
     # dont exist yet with nixpkgs, but cargo install works
     #vtracer toml-cli ytop checkexec
     discord
