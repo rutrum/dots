@@ -51,17 +51,7 @@
 
   services = {
     tailscale.enable = true;
-    mullvad-vpn = {
-      enable = true;
-      gui.enable = true;
-    };
-    flatpak = {
-      enable = true;
-      runWithoutGui = false;
-    };
   };
-
-  fonts.fontDir.enable = true;
 
   # networking
   networking.networkmanager.enable = true;

@@ -16,10 +16,6 @@
     inputs.self.nixosModules.system
   ];
 
-  # Headless VPS: nothing declares flatpaks, and the shared module's
-  # flatpak would otherwise assert on a missing xdg portal.
-  services.flatpak.enable = lib.mkForce false;
-
   services.openssh = {
     enable = true;
     settings = {

@@ -7,6 +7,7 @@
 {
   imports = [
     inputs.self.nixosModules.system
+    inputs.self.nixosModules.desktop
     inputs.nix-fonts.nixosModules.default
     inputs.pipances.nixosModules.pipances
     ./hardware-configuration.nix

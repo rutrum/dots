@@ -7,6 +7,7 @@
 {
   imports = [
     inputs.self.nixosModules.system
+    inputs.self.nixosModules.desktop
     ./hardware-configuration.nix
     inputs.self.nixosModules.printing
   ];

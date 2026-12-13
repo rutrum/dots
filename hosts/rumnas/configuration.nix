@@ -54,6 +54,7 @@
     inputs.self.nixosModules.caddy-proxy
     inputs.self.nixosModules.weatherstar
     inputs.self.nixosModules.alloy
+    inputs.self.nixosModules.desktop
   ];
 
   networking.hostName = "rumnas";
@@ -164,12 +165,6 @@
     };
 
   };
-
-  # Home-manager (gui profile) declares flatpaks (zen browser), so the flatpak
-  # service stays on. The cinnamon desktop leftover used to satisfy the
-  # portal requirement; enable it explicitly now.
-  xdg.portal.enable = true;
-  xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
   programs = {
     mosh.enable = true;
