@@ -1,7 +1,4 @@
 { config, pkgs, ... }:
-let
-  secrets = config.sops.secrets;
-in
 {
   services.caddyProxy.services.forgejo.port = 3333;
 

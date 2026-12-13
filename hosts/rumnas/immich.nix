@@ -21,8 +21,10 @@
       oauth = {
         enabled = true;
         issuerUrl = "https://pocket-id.internal.rutrum.net";
-        clientId._secret = config.sops.secrets."immich/oidc_client_id".path;
-        clientSecret._secret = config.sops.secrets."immich/oidc_client_secret".path;
+        # Client IDs are not sensitive (they appear in OIDC redirect URLs),
+        # so they live here in plaintext; only the secret comes from sops.
+        clientId = "6bbc4cf1-ae97-40c0-9ac2-3cd3eb907e29";
+        clientSecret._secret = config.sops.secrets."immich/oidc-client-secret".path;
         scope = "openid email profile";
         autoRegister = true;
         autoLaunch = false; # keep the local-login button visible (break-glass)
@@ -32,11 +34,7 @@
     };
   };
 
-  sops.secrets."immich/oidc_client_id" = {
-    owner = "immich";
-    restartUnits = [ "immich-server.service" ];
-  };
-  sops.secrets."immich/oidc_client_secret" = {
+  sops.secrets."immich/oidc-client-secret" = {
     owner = "immich";
     restartUnits = [ "immich-server.service" ];
   };

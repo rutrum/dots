@@ -5,14 +5,16 @@
   ...
 }:
 let
-  secrets = config.sops.secrets;
   dumpDir = "/mnt/raid/backups/vikunja";
 in
 {
-  # Contains VIKUNJA_SERVICE_SECRET (JWT signing). If unset, Vikunja generates
+  # VIKUNJA_SERVICE_SECRET is the JWT signing key. If unset, Vikunja generates
   # a new secret on every start and logs everyone out. Generate with:
   #   openssl rand -hex 32
-  sops.secrets."vikunja/env" = {
+  sops.secrets."vikunja/service-secret" = {
+    restartUnits = [ "vikunja.service" ];
+  };
+  sops.secrets."vikunja/oidc-client-secret" = {
     restartUnits = [ "vikunja.service" ];
   };
 
@@ -20,19 +22,21 @@ in
   # (/var/lib/vikunja/vikunja.db). A past config created an empty postgres DB
   # here that pg_dump backed up for years; if it still exists it's unused.
 
-  # OIDC (Pocket ID). Client ID/secret live in a rendered env template; the
-  # provider key POCKETID fixes the callback path (register in Pocket ID):
+  # OIDC (Pocket ID). The client id is plaintext here (it appears in OIDC
+  # redirect URLs); only the client secret comes from sops. The provider key
+  # POCKETID fixes the callback path (register in Pocket ID):
   #   https://vikunja.internal.rutrum.net/auth/openid/pocketid
-  sops.templates."vikunja/oidc.env" = {
+  sops.templates."vikunja/env" = {
     restartUnits = [ "vikunja.service" ];
     content = ''
+      VIKUNJA_SERVICE_SECRET=${config.sops.placeholder."vikunja/service-secret"}
       VIKUNJA_AUTH_OPENID_ENABLED=true
       VIKUNJA_AUTH_OPENID_REDIRECT_URL=https://vikunja.internal.rutrum.net/auth/openid/pocketid
       VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_NAME=PocketID
       VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_AUTHURL=https://pocket-id.internal.rutrum.net
-      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_CLIENTID=${config.sops.placeholder."vikunja/oidc_client_id"}
+      VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_CLIENTID=b62e6f85-7e8a-465f-ab70-3756dddf0e2a
       VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_CLIENTSECRET=${
-        config.sops.placeholder."vikunja/oidc_client_secret"
+        config.sops.placeholder."vikunja/oidc-client-secret"
       }
       VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_SCOPE=openid profile email
       # Vikunja matches OIDC identities to local accounts by issuer+subject
@@ -43,20 +47,13 @@ in
       VIKUNJA_AUTH_OPENID_PROVIDERS_POCKETID_USERNAMEFALLBACK=true
     '';
   };
-  sops.secrets."vikunja/oidc_client_id" = {
-    restartUnits = [ "vikunja.service" ];
-  };
-  sops.secrets."vikunja/oidc_client_secret" = {
-    restartUnits = [ "vikunja.service" ];
-  };
 
   services.vikunja = {
     enable = true;
     frontendScheme = "https";
     frontendHostname = "vikunja.internal.rutrum.net";
     environmentFiles = [
-      secrets."vikunja/env".path
-      config.sops.templates."vikunja/oidc.env".path
+      config.sops.templates."vikunja/env".path
     ];
     # files.basepath (attachments) keeps the module default
     # /var/lib/vikunja/files so the DynamicUser service can write it. The

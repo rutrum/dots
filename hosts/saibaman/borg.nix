@@ -16,9 +16,7 @@ in
     groups.borg = { };
   };
 
-  sops.secrets = {
-    "borg/bop/rumnas_passphrase".owner = "borg";
-  };
+  sops.secrets."borg/bop/rumnas-passphrase".owner = "borg";
 
   services.borgbackup.jobs.rumnas = {
     paths = [
@@ -31,7 +29,7 @@ in
     repo = "ssh://borg@rumnas/mnt/raid/backups/bop";
     encryption = {
       mode = "repokey-blake2";
-      passCommand = "cat ${secrets."borg/bop/rumnas_passphrase".path}";
+      passCommand = "cat ${secrets."borg/bop/rumnas-passphrase".path}";
     };
   };
 }

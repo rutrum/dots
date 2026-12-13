@@ -138,7 +138,7 @@
     cifs-utils # mount samba share
   ];
 
-  sops.secrets."smb_credentials".owner = "root";
+  sops.secrets."smb/credentials".owner = "root";
 
   fileSystems = {
     #"/".device = "/dev/nvme0n1";
@@ -155,7 +155,7 @@
           # uid = config.users.users.rutrum.uid;
           uid = 1000;
           gid = config.users.groups.users.gid;
-          creds_path = config.sops.secrets."smb_credentials".path;
+          creds_path = config.sops.secrets."smb/credentials".path;
           # this line prevents hanging on network split
           automount_opts = "x-systemd.automount,noauto,x-systemd.idle-timeout=60,x-systemd.device-timeout=30s,x-systemd.mount-timeout=30s,soft,user,users";
         in

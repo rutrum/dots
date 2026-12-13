@@ -5,21 +5,20 @@
 {
   services.caddyProxy.services.mealie.port = 9000;
 
-  # OIDC (Pocket ID). The client id/secret go through a rendered env file
-  # (credentialsFile) rather than `settings`, which would embed them in the
-  # world-readable systemd unit. Register in Pocket ID with callback URL:
+  # OIDC (Pocket ID). The client id is plaintext here (it appears in OIDC
+  # redirect URLs); only the client secret comes from sops, rendered into the
+  # env file (credentialsFile) rather than `settings`, which would embed the
+  # secret in the world-readable systemd unit. Register in Pocket ID with
+  # callback URL:
   #   https://mealie.internal.rutrum.net/login
   sops.templates."mealie/oidc.env" = {
     restartUnits = [ "mealie.service" ];
     content = ''
-      OIDC_CLIENT_ID=${config.sops.placeholder."mealie/oidc_client_id"}
-      OIDC_CLIENT_SECRET=${config.sops.placeholder."mealie/oidc_client_secret"}
+      OIDC_CLIENT_ID=a1c3cf00-93cb-48bd-812d-d6ba2b3896e7
+      OIDC_CLIENT_SECRET=${config.sops.placeholder."mealie/oidc-client-secret"}
     '';
   };
-  sops.secrets."mealie/oidc_client_id" = {
-    restartUnits = [ "mealie.service" ];
-  };
-  sops.secrets."mealie/oidc_client_secret" = {
+  sops.secrets."mealie/oidc-client-secret" = {
     restartUnits = [ "mealie.service" ];
   };
 

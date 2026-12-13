@@ -71,7 +71,7 @@ And adds the new entry in YAML format.
 
 ### Using secrets in Nix configs
 
-There are three common patterns in this repo:
+There are two common patterns in this repo:
 
 #### Pattern 1: Secret value as a file path (app reads the file)
 
@@ -94,27 +94,38 @@ grafana:
     secret_key: <encrypted-value>
 ```
 
-#### Pattern 2: Environment file (KEY=VALUE format)
+#### Pattern 2: Rendered env file via `sops.templates` (KEY=VALUE format)
 
-The secret is stored as `KEY=VALUE` lines. Used in podman containers via `environmentFiles`.
+Used when an app consumes an env file. Non-sensitive env vars stay in plain
+Nix (`environment` on the container/service, or literal text in the template);
+only secret *values* live in sops, one key each, injected via `sops.placeholder`:
 
 ```nix
-# Define the secret
-sops.secrets."romm/env" = {};
+# Define the secrets (one key per secret value)
+sops.secrets."romm/auth-secret-key" = {
+  restartUnits = [ "podman-romm.service" ];
+};
 
-# In the container config
-environmentFiles = [
-  "\${secrets."romm/env".path}"
-];
+# Render the env file; plaintext scaffolding is visible in Nix
+sops.templates."romm/env" = {
+  restartUnits = [ "podman-romm.service" ];
+  content = ''
+    ROMM_AUTH_SECRET_KEY=${config.sops.placeholder."romm/auth-secret-key"}
+  '';
+};
+
+# Wire the rendered file into the app
+environmentFiles = [ config.sops.templates."romm/env".path ];
 ```
 
 The sops file entry for this would be:
 ```yaml
 romm:
-    env: |
-        KEY1=value1
-        KEY2=value2
+    auth-secret-key: <encrypted-value>
 ```
+
+Never store whole `KEY=VALUE` env blocks as a single sops entry, and never
+put non-sensitive fields (OIDC client IDs, feature flags, URLs) into sops.
 
 #### Pattern 3: Secret in a command string
 

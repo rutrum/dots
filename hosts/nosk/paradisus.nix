@@ -89,13 +89,15 @@
   '';
 
   # Bore tunnel server — clients connect here to create reverse tunnels
-  sops.secrets.bore = { };
+  sops.secrets."bore/secret" = { };
 
   systemd.services.bore-server = {
     description = "bore tunnel server";
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
-    script = "${pkgs.bore-cli}/bin/bore server --secret $(cat ${config.sops.secrets.bore.path})";
+    script = "${pkgs.bore-cli}/bin/bore server --secret $(cat ${
+      config.sops.secrets."bore/secret".path
+    })";
   };
 
   networking.firewall.allowedTCPPorts = [

@@ -1,5 +1,6 @@
 {
   pkgs,
+  lib,
   inputs,
   ...
 }:
@@ -12,9 +13,11 @@
     ./syncthing.nix
   ];
 
-  sops.defaultSopsFile = ../../secrets/secrets.yaml;
-  sops.defaultSopsFormat = "yaml";
-  sops.age.keyFile = "/home/rutrum/.config/sops/age/keys.txt";
+  # mkDefault: hosts with their own sops file (nosk, saibaman) override these
+  # in their configuration.nix without needing mkForce.
+  sops.defaultSopsFile = lib.mkDefault ../../secrets/secrets.yaml;
+  sops.defaultSopsFormat = lib.mkDefault "yaml";
+  sops.age.keyFile = lib.mkDefault "/home/rutrum/.config/sops/age/keys.txt";
 
   nix.settings = {
     experimental-features = [

@@ -16,6 +16,11 @@
     inputs.self.nixosModules.system
   ];
 
+  # Per-host secrets file (only the borg passphrase saibaman needs),
+  # encrypted to saibaman's own age key instead of the shared secrets.yaml.
+  sops.defaultSopsFile = ../../secrets/saibaman.yaml;
+  sops.defaultSopsFormat = "yaml";
+
   services.openssh = {
     enable = true;
     settings = {

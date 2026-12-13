@@ -21,7 +21,7 @@
       security = {
         allow_embedding = true;
         cookie_samesite = "disabled";
-        secret_key = "$__file{${config.sops.secrets."grafana/secret_key".path}}";
+        secret_key = "$__file{${config.sops.secrets."grafana/secret-key".path}}";
       };
 
       # Keep the local admin login working as break-glass access if
@@ -37,8 +37,10 @@
         name = "Pocket ID";
         auth_url = "https://pocket-id.internal.rutrum.net/authorize";
         token_url = "https://pocket-id.internal.rutrum.net/api/oidc/token";
-        client_id = "$__file{${config.sops.secrets."grafana/oidc_client_id".path}}";
-        client_secret = "$__file{${config.sops.secrets."grafana/oidc_client_secret".path}}";
+        # Client IDs are not sensitive (they appear in OIDC redirect URLs),
+        # so they live here in plaintext; only the secret comes from sops.
+        client_id = "aafb63fa-a184-40aa-bc6b-7cda6ea777ed";
+        client_secret = "$__file{${config.sops.secrets."grafana/oidc-client-secret".path}}";
         scopes = "openid email profile";
         use_pkce = true;
         use_refresh_token = true;
@@ -49,18 +51,13 @@
     };
   };
 
-  sops.secrets."grafana/secret_key" = {
+  sops.secrets."grafana/secret-key" = {
     owner = "grafana";
     restartUnits = [ "grafana.service" ];
   };
 
-  # Pocket ID OIDC client credentials (filled in after the client is created
-  # in the Pocket ID admin UI).
-  sops.secrets."grafana/oidc_client_id" = {
-    owner = "grafana";
-    restartUnits = [ "grafana.service" ];
-  };
-  sops.secrets."grafana/oidc_client_secret" = {
+  # Pocket ID OIDC client secret (client created in the Pocket ID admin UI).
+  sops.secrets."grafana/oidc-client-secret" = {
     owner = "grafana";
     restartUnits = [ "grafana.service" ];
   };

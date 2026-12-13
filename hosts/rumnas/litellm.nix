@@ -4,9 +4,6 @@
   pkgs,
   ...
 }:
-let
-  secrets = config.sops.secrets;
-in
 {
   # LiteLLM — OpenAI-compatible LLM gateway/proxy.
   # Sits in front of local-ai (and optionally cloud providers) so consumers
@@ -16,7 +13,7 @@ in
     enable = true;
     host = "127.0.0.1"; # Caddy-only (firewall is locked down anyway)
     port = 4000;
-    environmentFile = secrets."litellm/env".path;
+    environmentFile = config.sops.templates."litellm/env".path;
 
     settings = {
       # Public model name -> backend. Clients request the model_name below.
@@ -155,7 +152,19 @@ in
   # Subdomain: http://litellm.rum.internal (Caddy reverse proxy)
   services.caddyProxy.services.litellm.port = 4000;
 
-  sops.secrets."litellm/env" = {
+  # Only secret values live here; there are no non-sensitive vars for the
+  # LiteLLM service itself.
+  sops.secrets."litellm/master-key" = {
     restartUnits = [ "litellm.service" ];
+  };
+  sops.secrets."litellm/openrouter-api-key" = {
+    restartUnits = [ "litellm.service" ];
+  };
+  sops.templates."litellm/env" = {
+    restartUnits = [ "litellm.service" ];
+    content = ''
+      MASTER_KEY=${config.sops.placeholder."litellm/master-key"}
+      OPENROUTER_API_KEY=${config.sops.placeholder."litellm/openrouter-api-key"}
+    '';
   };
 }

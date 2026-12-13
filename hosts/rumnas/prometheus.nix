@@ -9,7 +9,7 @@
   sops.secrets."adguard/pass" = { };
 
   # Generate environment file for the container from sops secrets
-  sops.templates."adguard-exporter.env".content = ''
+  sops.templates."adguard/exporter.env".content = ''
     ADGUARD_SERVERS=http://host.containers.internal:3001
     ADGUARD_USERNAMES=${config.sops.placeholder."adguard/user"}
     ADGUARD_PASSWORDS=${config.sops.placeholder."adguard/pass"}
@@ -26,7 +26,7 @@
     image = "ghcr.io/henrywhitaker3/adguard-exporter:latest";
     ports = [ "127.0.0.1:9618:9618" ]; # loopback-only: prometheus scrapes locally
     environmentFiles = [
-      config.sops.templates."adguard-exporter.env".path
+      config.sops.templates."adguard/exporter.env".path
     ];
     extraOptions = [ "--add-host=host.containers.internal:host-gateway" ];
     autoStart = true;

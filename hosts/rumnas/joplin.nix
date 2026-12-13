@@ -34,15 +34,15 @@ in
     ];
   };
 
-  # Single SOPS field (`joplin/postgres_password`). A template renders it into
+  # Single SOPS field (`joplin/postgres-password`). A template renders it into
   # the KEY=VALUE env file the container consumes.
-  sops.secrets."joplin/postgres_password" = {
+  sops.secrets."joplin/postgres-password" = {
     owner = "postgres";
   };
 
-  sops.templates."joplin.env" = {
+  sops.templates."joplin/env" = {
     content = ''
-      POSTGRES_PASSWORD=${config.sops.placeholder."joplin/postgres_password"}
+      POSTGRES_PASSWORD=${config.sops.placeholder."joplin/postgres-password"}
     '';
   };
 
@@ -68,7 +68,7 @@ in
     # backquote form also keeps the password out of psql's argv (`ps`).
     script = ''
       psql -v ON_ERROR_STOP=1 -d postgres <<'SQL'
-      \set pw `cat ${secrets."joplin/postgres_password".path}`
+      \set pw `cat ${secrets."joplin/postgres-password".path}`
       ALTER ROLE joplin WITH PASSWORD :'pw';
       SQL
     '';
@@ -98,7 +98,7 @@ in
       RUNNING_IN_DOCKER = "0";
       STORAGE_DRIVER = "Type=Filesystem; Path=/var/lib/joplin-server/storage";
     };
-    environmentFiles = [ config.sops.templates."joplin.env".path ];
+    environmentFiles = [ config.sops.templates."joplin/env".path ];
     volumes = [ "${backVolume}:/var/lib/joplin-server" ];
     autoStart = true;
   };

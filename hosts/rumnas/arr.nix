@@ -43,11 +43,11 @@ let
   );
 in
 {
-  sops.secrets.wireguard_config.owner = "root";
+  sops.secrets."arr/wireguard-config".owner = "root";
 
   vpnNamespaces.${vpnNamespace} = {
     enable = true;
-    wireguardConfigFile = config.sops.secrets.wireguard_config.path;
+    wireguardConfigFile = config.sops.secrets."arr/wireguard-config".path;
     portMappings = builtins.map (port: {
       from = port;
       to = port;

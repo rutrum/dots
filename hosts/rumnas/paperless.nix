@@ -44,18 +44,15 @@
     restartUnits = [ "paperless-web.service" ];
     content = ''
       PAPERLESS_APPS=allauth.socialaccount.providers.openid_connect
-      PAPERLESS_SOCIALACCOUNT_PROVIDERS={"openid_connect":{"SCOPE":["openid","profile","email"],"OAUTH_PKCE_ENABLED":true,"APPS":[{"provider_id":"pocket-id","name":"Pocket ID","client_id":"${
-        config.sops.placeholder."paperless/oidc_client_id"
-      }","secret":"${
-        config.sops.placeholder."paperless/oidc_client_secret"
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS={"openid_connect":{"SCOPE":["openid","profile","email"],"OAUTH_PKCE_ENABLED":true,"APPS":[{"provider_id":"pocket-id","name":"Pocket ID","client_id":"0cd756af-f8a9-4495-8eb8-5b88e988230e","secret":"${
+        config.sops.placeholder."paperless/oidc-client-secret"
       }","settings":{"server_url":"https://pocket-id.internal.rutrum.net"}}]}}
     '';
   };
 
-  sops.secrets."paperless/oidc_client_id" = {
-    restartUnits = [ "paperless-web.service" ];
-  };
-  sops.secrets."paperless/oidc_client_secret" = {
+  # Client ID is plaintext in the template above (it appears in OIDC redirect
+  # URLs); only the client secret is a sops secret.
+  sops.secrets."paperless/oidc-client-secret" = {
     restartUnits = [ "paperless-web.service" ];
   };
 }

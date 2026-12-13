@@ -13,7 +13,7 @@
   # lego reads the credentials from the environment, so render the two secrets
   # into the KEY=VALUE file that security.acme hands to the ACME service. The
   # service runs as the `acme` user, so it must own the file.
-  sops.templates."porkbun-acme.env" = {
+  sops.templates."porkbun/acme.env" = {
     owner = "acme";
     content = ''
       PORKBUN_API_KEY=${config.sops.placeholder."porkbun/api-key"}
@@ -25,7 +25,7 @@
     enable = true;
     domain = "internal.rutrum.net";
     email = "dave@rutrum.net";
-    environmentFile = config.sops.templates."porkbun-acme.env".path;
+    environmentFile = config.sops.templates."porkbun/acme.env".path;
     # For the first activation, uncomment the line below to issue against
     # Let's Encrypt staging (no rate-limit risk from a misconfig), then remove
     # it and rebuild to get a trusted production certificate:

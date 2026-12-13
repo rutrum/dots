@@ -265,11 +265,10 @@ in
       # Vikunja MCP server removed: its tools rode along on every API call
       # (the "(unknown)" bucket in hermes prompt-size) and the gateway polled
       # it every ~30-60s. Re-add via settings.mcp_servers if task management
-      # comes back. The VIKUNJA_MCP_TOKEN entry in secrets/hermes-env can be
-      # dropped by the user at leisure.
+      # comes back (its VIKUNJA_MCP_TOKEN secret was already dropped).
     };
 
-    environmentFiles = [ config.sops.secrets."hermes/env".path ];
+    environmentFiles = [ config.sops.templates."hermes/env".path ];
 
     # The agent's PATH is built by the module and never includes the system
     # profile, so systemPackages alone wouldn't reach it. The hermes wrapper
@@ -294,9 +293,24 @@ in
     addToSystemPackages = true;
   };
 
-  sops.secrets."hermes/env" = {
+  # Only secret values live in sops, one per key; the env file the agent
+  # consumes is rendered from them. (The old VIKUNJA_MCP_TOKEN entry was a
+  # placeholder for a removed MCP server and has been dropped.)
+  sops.secrets."hermes/litellm-api-key" = {
     owner = "hermes";
     restartUnits = [ "hermes-agent.service" ];
+  };
+  sops.secrets."hermes/api-server-key" = {
+    owner = "hermes";
+    restartUnits = [ "hermes-agent.service" ];
+  };
+  sops.templates."hermes/env" = {
+    owner = "hermes";
+    restartUnits = [ "hermes-agent.service" ];
+    content = ''
+      LITELLM_API_KEY=${config.sops.placeholder."hermes/litellm-api-key"}
+      API_SERVER_KEY=${config.sops.placeholder."hermes/api-server-key"}
+    '';
   };
 
   # Browser UI for the same agent. Runs as the hermes user so it can read the

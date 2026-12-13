@@ -20,7 +20,7 @@ in
   };
 
   # Secrets owned by borg
-  sops.secrets."borg/rumnas_borgbase_passphrase".owner = "borg";
+  sops.secrets."borg/rumnas-borgbase-passphrase".owner = "borg";
 
   # Backup jobs
   services.borgbackup.jobs = {
@@ -119,7 +119,7 @@ in
       };
       encryption = {
         mode = "repokey-blake2";
-        passCommand = "cat ${secrets."borg/rumnas_borgbase_passphrase".path}";
+        passCommand = "cat ${secrets."borg/rumnas-borgbase-passphrase".path}";
       };
     };
   };
