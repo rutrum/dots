@@ -11,7 +11,6 @@
         v = "nvim";
         j = "just";
         f = "fuck";
-        py = "python3";
 
         jf = "journalctl -f -u";
         wt = "watchexec --clear=reset --restart -w";

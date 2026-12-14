@@ -22,8 +22,12 @@
 
   # 26.11 asserts that flatpak requires xdg.portal; the gtk portal is the
   # common base (desktop environments add their own on top).
+  # config.common.default = "*" keeps the pre-1.17 behaviour of picking the
+  # first portal implementation in lexicographical order, silencing the
+  # xdg-desktop-portal evaluation warning.
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    config.common.default = "*";
   };
 }

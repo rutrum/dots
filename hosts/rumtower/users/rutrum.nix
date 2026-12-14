@@ -34,8 +34,8 @@
     # graphical applications
     simple-scan
 
-    # offline speech-to-text dictation (local whisper models)
-    anomaly-hex
+    # offline speech-to-text dictation, packaged from upstream in packages/hex.nix
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.hex
 
     # dont exist yet with nixpkgs, but cargo install works
     #vtracer toml-cli ytop checkexec

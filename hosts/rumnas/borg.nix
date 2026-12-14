@@ -36,6 +36,9 @@ in
         "/mnt/raid/immich/profile"
         "/mnt/raid/immich/backups"
         "/mnt/raid/homes/rutrum/media/home_video"
+        # Storage tiers (modules/nixos/storage.nix): keep tier's local-copy
+        # leg. guard is covered offsite by cloud-borgbase.
+        config.storage.paths.keep.root
       ];
       patterns = [ "- **/.direnv" ];
       compression = "auto,lzma";
@@ -74,6 +77,9 @@ in
         "/mnt/raid/immich/upload"
         "/mnt/raid/immich/profile"
         "/mnt/raid/immich/backups"
+        # Storage tiers (modules/nixos/storage.nix): the guard tier
+        # root, including rumtower's syncthing landing zone guard/rumtower.
+        config.storage.paths.guard.root
       ];
       patterns = [
         "- **/.direnv"

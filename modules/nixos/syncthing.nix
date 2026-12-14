@@ -10,7 +10,9 @@ let
   syncthingDevices = {
     rumnas.id = "RTQB3TE-44YKVNI-GUEENNI-XN7WIFQ-ZKTLAZ4-6ZUNVF7-37JZ3QW-XWBE7AO";
     rumprism.id = "OLEKHRG-6BF7JZC-X4Y24UP-TECMIPV-3ZDRQCV-FLM2AUI-DGYJABL-XQK2KQJ";
-    rumtower.id = "VAMK7HO-ILEHTIX-P53VEG3-ZLDD4XO-AJEIP7J-WMBTQCS-GMEZSQD-YFYLZAQ";
+    # Regenerated identity: rumtower's previous ID (VAMK7HO-...) no longer
+    # matches its certificate; rumnas was rejecting it as an unknown device.
+    rumtower.id = "4VYPLSA-CGOLFJP-6O6EGVA-WF7WPXT-ZDXSUXO-WD2N5I7-GUBRK6T-O57BGAO";
     pixel7.id = "MSUJMBA-Y43BYQV-46UWP42-MILYJF7-NTPNIKQ-Y6I6BZ7-PGW4YPK-HCZGZQK";
   };
 in

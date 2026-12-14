@@ -20,6 +20,9 @@
     # consumers through the LiteLLM gateway on rumnas. Not a P2P worker.
     ./local-ai.nix
 
+    ./storage.nix
+    ./backup.nix
+
     inputs.self.nixosModules.gaming
     inputs.self.nixosModules.controller
     inputs.self.nixosModules.nvidia
@@ -192,6 +195,10 @@
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnBootSec = "2min";
+      # Daily poke even without a reboot: the 24h cooldown on rumnas keeps
+      # this at most once per day, but a long-uptime rumtower must still
+      # trigger the rumnas -> rumtower backup (immich + keep tier).
+      OnCalendar = "daily";
       Unit = "signal-rumnas-backup.service";
     };
   };

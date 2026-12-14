@@ -47,6 +47,16 @@
       "/home/rutrum/Documents"
       "/home/rutrum/Screenshots"
       "/home/rutrum/access.md"
+    ]
+    ++ [
+      # Storage tiers (modules/nixos/storage.nix): tier roots, never
+      # dataset lists -- new datasets are covered by construction. The
+      # paths above disappear as data migrates into the tiers.
+      #
+      # NOTE: guard is NOT in this list. rumtower/guard is protected by
+      # syncthing replication to rumnas (guard/rumtower) and rumnas's
+      # encrypted BorgBase job instead.
+      config.storage.paths.keep.root
     ];
     patterns = [
       "- **/.direnv"

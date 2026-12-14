@@ -54,6 +54,7 @@
     inputs.self.nixosModules.weatherstar
     inputs.self.nixosModules.alloy
     inputs.self.nixosModules.desktop
+    ./storage.nix
   ];
 
   networking.hostName = "rumnas";
