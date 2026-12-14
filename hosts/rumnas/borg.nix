@@ -15,6 +15,10 @@ in
       home = "/var/lib/borg";
       createHome = true;
       description = "Borg backup service account";
+      # sshd runs authorized_keys command= through the user's shell, so
+      # incoming borg serve connections (rumtower -> here) need a real shell.
+      # Outgoing jobs are unaffected.
+      shell = pkgs.bash;
     };
     groups.borg = { };
   };
