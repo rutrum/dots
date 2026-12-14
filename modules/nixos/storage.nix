@@ -169,6 +169,19 @@ in
             '';
           };
           versioning = mkEnableOption "trash-can versioning (enable on the receiving host)";
+          peers = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            example = [ "rumnas" ];
+            description = ''
+              Hostnames (keys of services.syncthing.settings.devices) to
+              share the synced tier with. Empty means every other device in
+              the mesh -- convenient for a folder like notes, but usually
+              too broad for a private tier: guard should name its vault
+              host explicitly rather than offer itself to every phone and
+              laptop in the mesh.
+            '';
+          };
         };
       };
       default = { };
@@ -209,6 +222,18 @@ in
           storage.sync path (${syncPath}) contains tier directories: it would
           replicate them wholesale to the syncthing peer. Point sync.path at
           a single tier directory (or a dataset inside one) instead.
+        '';
+      }
+      {
+        assertion =
+          cfg.sync.peers == [ ]
+          || lib.all (
+            p: p != config.networking.hostName && builtins.hasAttr p config.services.syncthing.settings.devices
+          ) cfg.sync.peers;
+        message = ''
+          storage.sync.peers must name known syncthing devices (keys of
+          services.syncthing.settings.devices) and must not list this host
+          (${config.networking.hostName}). Got: ${lib.concatStringsSep ", " cfg.sync.peers}.
         '';
       }
     ];
@@ -275,10 +300,15 @@ in
         path = if cfg.sync.path != null then toString cfg.sync.path else tierRoot cfg.sync.tier;
         type = "sendreceive";
         fsWatcherEnabled = true;
-        # Pair with every device in the syncthing mesh except ourselves.
-        devices = lib.filter (d: d != config.networking.hostName) (
-          lib.attrNames config.services.syncthing.settings.devices
-        );
+        # Peers are hostnames; nixpkgs resolves each to its device ID via
+        # settings.devices. Empty peers = the whole mesh (minus self).
+        devices =
+          if cfg.sync.peers != [ ] then
+            cfg.sync.peers
+          else
+            lib.filter (d: d != config.networking.hostName) (
+              lib.attrNames config.services.syncthing.settings.devices
+            );
         versioning = lib.mkIf cfg.sync.versioning {
           type = "trashcan";
           params.cleanoutDays = "30";

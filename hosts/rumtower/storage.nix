@@ -32,6 +32,9 @@
     sync = {
       enable = true;
       tier = "guard";
+      # Guard is private: share only with the vault host, not the whole
+      # mesh (phone, laptop).
+      peers = [ "rumnas" ];
       # versioning stays OFF here; this is the sending host.
     };
   };

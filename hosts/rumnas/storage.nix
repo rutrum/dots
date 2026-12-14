@@ -29,6 +29,8 @@
       enable = true;
       tier = "guard";
       path = "/mnt/raid/homes/rutrum/guard/rumtower";
+      # Only the workstation sends guard here; nothing else in the mesh.
+      peers = [ "rumtower" ];
       versioning = true; # trash-can: deletions survive 30 days
     };
   };
