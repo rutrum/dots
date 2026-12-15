@@ -13,6 +13,11 @@
 
     mediaLocation = "/mnt/raid/immich";
 
+    # onnxruntime prefers the OpenVINO EP, whose OpenCL "GPU" path OOMs on
+    # this box (CL_MEM_OBJECT_ALLOCATION_FAILURE) since there is no Intel
+    # GPU — only NVIDIA, which this build can't use anyway. Force CPU.
+    machine-learning.environment."MACHINE_LEARNING_DEVICE" = "cpu";
+
     # SSO via Pocket ID. These keys are rendered to /run/immich/config.json,
     # which OVERRIDES what the admin UI stores in the database on every
     # restart — change OAuth settings here, not in the Immich UI.
