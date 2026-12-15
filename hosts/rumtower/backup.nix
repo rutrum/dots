@@ -53,9 +53,9 @@
       # dataset lists -- new datasets are covered by construction. The
       # paths above disappear as data migrates into the tiers.
       #
-      # NOTE: guard is NOT in this list. rumtower/guard is protected by
-      # syncthing replication to rumnas (guard/rumtower) and rumnas's
-      # encrypted BorgBase job instead.
+      # keep only. guard is not backed up from this host: rumtower/guard
+      # syncs to rumnas/guard, and it is the vault copy on rumnas that
+      # gets backed up (to rumtower's disk, and to BorgBase).
       config.storage.paths.keep.root
     ];
     patterns = [

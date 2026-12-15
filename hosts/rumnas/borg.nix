@@ -36,8 +36,10 @@ in
         "/mnt/raid/immich/profile"
         "/mnt/raid/immich/backups"
         "/mnt/raid/homes/rutrum/media/home_video"
-        # Storage tiers (modules/nixos/storage.nix): keep tier's local-copy
-        # leg. guard is covered offsite by cloud-borgbase.
+        # Storage tiers (modules/nixos/storage.nix): the vault copies of
+        # guard and keep, backed up to rumtower's disk. guard is also
+        # swept offsite by cloud-borgbase.
+        config.storage.paths.guard.root
         config.storage.paths.keep.root
       ];
       patterns = [ "- **/.direnv" ];
