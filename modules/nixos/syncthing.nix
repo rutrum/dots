@@ -28,6 +28,34 @@ in
     };
   };
 
+  # `syncthing-init` rewrites the live syncthing config on every activation.
+  # Any folder whose config it changes is restarted, and a folder restart
+  # triggers a full scan; while that scan runs, REST calls needing the model
+  # mutex -- including the merge's own POST -- do not answer. The generated
+  # merge script waits with `curl --retry 1000` but no `--max-time`, and curl
+  # only retries *errors*: a request that is merely waiting never becomes one.
+  # So the merge waits as long as the scan takes, and since syncthing-init is
+  # part of the activation transaction, `nixos-rebuild switch` waits with it.
+  # Observed 2026-12-14, when a tierRoot bug pointed this folder at the whole
+  # disk: six-minute scans, and merges that hung for minutes at a time.
+  #
+  # A healthy merge is sub-second, so bound it and retry: a slow scan then
+  # costs a little switch time instead of hanging the rebuild or silently
+  # dropping the config.
+  systemd.services.syncthing-init = lib.mkIf config.services.syncthing.enable {
+    serviceConfig = {
+      TimeoutStartSec = "30s";
+      # the merge can also be stopped mid-flight, e.g. by the
+      # `POST /rest/system/restart` at the end of its own run
+      TimeoutStopSec = "30s";
+      Restart = "on-failure";
+      RestartSec = "15s";
+    };
+    # cap the retries so a genuinely broken config cannot loop forever
+    startLimitIntervalSec = 300;
+    startLimitBurst = 3;
+  };
+
   # No default folder path: each host must say where its notes live.
   assertions = lib.mkIf config.services.syncthing.enable [
     {
