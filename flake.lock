@@ -100,6 +100,26 @@
         "type": "github"
       }
     },
+    "calibre-web-nextgen": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797203210,
+        "narHash": "sha256-87ulpAlhmnBbABZqSYIjSTd1qRN3eWFaArkm2UquBDE=",
+        "owner": "new-usemame",
+        "repo": "Calibre-Web-NextGen",
+        "rev": "736f1fbe90c0a4c31af4e4629c47de6f41c7359a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "new-usemame",
+        "repo": "Calibre-Web-NextGen",
+        "type": "github"
+      }
+    },
     "catppuccin": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -778,6 +798,7 @@
     "root": {
       "inputs": {
         "blueprint": "blueprint",
+        "calibre-web-nextgen": "calibre-web-nextgen",
         "catppuccin": "catppuccin",
         "firefox-addons": "firefox-addons",
         "flatpaks": "flatpaks",

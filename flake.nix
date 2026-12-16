@@ -49,6 +49,12 @@
 
     # packages for ai coding agents and tools
     llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # web UI + auto-ingest for the calibre library (fork of calibre-web)
+    calibre-web-nextgen = {
+      url = "github:new-usemame/Calibre-Web-NextGen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
