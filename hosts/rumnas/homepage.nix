@@ -238,8 +238,8 @@
               };
             }
             {
-              "Zotero Sync (altero)" = {
-                icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/zotero.webp";
+              "Altero" = {
+                icon = "https://altero.internal.rutrum.net/app/apple-touch-icon.png";
                 href = "https://altero.internal.rutrum.net/app/";
                 description = "Academic paper library sync";
               };
