@@ -1,5 +1,6 @@
 {
   pkgs,
+  pkgs-unstable,
   lib,
   inputs,
   ...
@@ -69,6 +70,8 @@
 
     # reading
     calibre
+    # nixpkgs zotero is broken: pinned to EOL firefox-esr-140-bin (insecure)
+    pkgs-unstable.zotero
 
     # databases
     dbeaver-bin

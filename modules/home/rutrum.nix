@@ -20,6 +20,9 @@
       _module.args.pkgs-unstable = import inputs.nixpkgs-unstable {
         system = pkgs.stdenv.hostPlatform.system;
         config.allowUnfree = true;
+        # nixpkgs zotero pins firefox-esr-140-bin, which is marked insecure
+        # (EOL 2026-10-13) in both stable and unstable
+        config.permittedInsecurePackages = [ "firefox-esr-140-bin-unwrapped-140.17.0esr" ];
       };
     }
   ];

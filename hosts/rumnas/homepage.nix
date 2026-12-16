@@ -238,13 +238,6 @@
               };
             }
             {
-              Grimmory = {
-                icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/grimmory.webp";
-                href = "https://grimmory.internal.rutrum.net";
-                description = "Book library and reader";
-              };
-            }
-            {
               "Zotero Sync (altero)" = {
                 icon = "https://cdn.jsdelivr.net/gh/selfhst/icons@main/webp/zotero.webp";
                 href = "https://altero.internal.rutrum.net/app/";
