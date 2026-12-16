@@ -38,7 +38,8 @@
         DISABLE_REGISTRATION = true;
       };
       actions = {
-        ENABLED = false;
+        ENABLED = true;
+        DEFAULT_ACTIONS_URL = "github"; # for actions/checkout etc.
       };
       repository = {
         DEFAULT_BRANCH = "main";
@@ -53,15 +54,37 @@
 
   networking.firewall.allowedTCPPorts = [ 2222 ];
 
-  # OIDC (Pocket ID) is configured in the admin UI (it lives in the DB, not
-  # app.ini): Site Administration -> Authentication Sources -> Add
-  # Authentication Source. Type OAuth2, name PocketID, provider OpenID
-  # Connect, scopes "openid email profile", discovery URL
-  # https://pocket-id.internal.rutrum.net/.well-known/openid-configuration.
-  # Callback URL to register in Pocket ID:
-  #   https://forgejo.internal.rutrum.net/user/oauth2/PocketID/callback
-  # First OIDC login with a matching email links the existing account.
-  # NOTE: ROOT_URL changed from http://forgejo.rum.internal — http git
-  # remotes need `git remote set-url origin https://forgejo.internal.rutrum.net/<owner>/<repo>.git`
-  # (SSH remotes are unaffected).
+  # Native runner: jobs execute on rumnas as a dynamic system user (trust boundary = Forgejo access)
+  sops.secrets."forgejo/runner-token" = { };
+
+  services.forgejo-runner = {
+    package = pkgs.forgejo-runner;
+    instances.default = {
+      enable = true;
+      settings = {
+        runner.labels = [ "native:host" ];
+        server.connections.default = {
+          url = "https://forgejo.internal.rutrum.net/";
+          # not secret; from Create-new-runner in the admin UI
+          uuid = "d7a40ecc-940f-464d-9b78-d93bed3732a7";
+        };
+      };
+      hostPackages = with pkgs; [
+        bash
+        coreutils
+        curl
+        gawk
+        gnused
+        nodejs
+        wget
+        nix
+      ];
+      secrets.server.connections.default.token_url = config.sops.secrets."forgejo/runner-token".path;
+    };
+  };
+
+  # OIDC (Pocket ID) is configured in the admin UI, not Nix (it lives in the
+  # DB): Site Administration -> Authentication Sources. Scopes "openid email
+  # profile", discovery URL https://pocket-id.internal.rutrum.net/.well-known/openid-configuration,
+  # callback https://forgejo.internal.rutrum.net/user/oauth2/PocketID/callback.
 }
