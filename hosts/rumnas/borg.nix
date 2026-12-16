@@ -184,7 +184,11 @@ in
         fi
       fi
 
-      if systemctl start borgbackup-job-local-rumtower.service; then
+      # --wait: borgbackup units are Type=simple, so a plain `systemctl
+      # start` returns success the moment the process spawns -- a fast
+      # failure would be recorded as a success stamp (and skip the alert).
+      # --wait blocks until the job terminates and propagates its result.
+      if systemctl start --wait borgbackup-job-local-rumtower.service; then
         date +%s > "$STAMP_FILE"
         echo "Backup completed"
       else
