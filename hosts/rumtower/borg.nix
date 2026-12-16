@@ -30,8 +30,6 @@ in
       "/mnt/barracuda/obs"
       # Possibly a stale twin of /mnt/raid/services/paperless.
       "/mnt/barracuda/paperless"
-      "/mnt/barracuda/calibre"
-      "/mnt/barracuda/books"
       "/mnt/barracuda/lilly"
       "/mnt/barracuda/misc"
       "/mnt/barracuda/beets.db"
