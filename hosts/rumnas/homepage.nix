@@ -293,6 +293,13 @@
                 description = "Notes sync server";
               };
             }
+            {
+              Kist = {
+                icon = "https://raw.githubusercontent.com/jdoscher/kist/main/docs/brand/lockup-light.svg";
+                href = "https://kist.internal.rutrum.net";
+                description = "Visual library and moodboards";
+              };
+            }
           ];
         }
         {

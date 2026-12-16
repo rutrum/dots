@@ -21,6 +21,7 @@
 
     # containerized
     ./nocodb.nix
+    ./kist.nix
     ./calibre-web.nix
     ./romm.nix
     ./altero.nix
