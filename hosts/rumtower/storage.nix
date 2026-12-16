@@ -4,7 +4,7 @@
 # rumtower is the workstation: working copies live here, canonical copies
 # live on rumnas. So guard is the tier that syncs to rumnas (which backs
 # it up locally and to BorgBase); keep is backed up to rumnas by borg
-# (hosts/rumtower/backup.nix); mirror and test carry no backup guarantees.
+# (hosts/rumtower/borg.nix); mirror and test carry no backup guarantees.
 { config, inputs, ... }:
 {
   imports = [ inputs.self.nixosModules.storage ];

@@ -5,23 +5,16 @@
 }:
 let
   secrets = config.sops.secrets;
+  # Where backup repos and snapshot dirs live on this host. rumtower's
+  # outgoing job pushes into backupDir/rumtower here (see
+  # hosts/rumtower/borg.nix).
+  backupDir = "/mnt/raid/backups";
+  # Repo root on rumtower (matches backupDir in hosts/rumtower/borg.nix).
+  # The local-rumtower job writes its immich repo there.
+  rumtowerBackupDir = "/mnt/barracuda/backup";
 in
 {
-  # Borg system user
-  users = {
-    users.borg = {
-      isSystemUser = true;
-      group = "borg";
-      home = "/var/lib/borg";
-      createHome = true;
-      description = "Borg backup service account";
-      # sshd runs authorized_keys command= through the user's shell, so
-      # incoming borg serve connections (rumtower -> here) need a real shell.
-      # Outgoing jobs are unaffected.
-      shell = pkgs.bash;
-    };
-    groups.borg = { };
-  };
+  imports = [ ../../modules/nixos/borg.nix ];
 
   # Secrets owned by borg
   sops.secrets."borg/rumnas-borgbase-passphrase".owner = "borg";
@@ -47,7 +40,7 @@ in
       startAt = [ ]; # Triggered by backup-immich-cooldown
       user = "borg";
       doInit = false;
-      repo = "ssh://rutrum@rumtower/mnt/barracuda/backup/immich";
+      repo = "ssh://borg@rumtower${rumtowerBackupDir}/immich";
       environment = {
         BORG_RSH = "ssh -i /var/lib/borg/.ssh/id_ed25519";
         BORG_UNKNOWN_UNENCRYPTED_REPO_ACCESS_IS_OK = "yes";
@@ -100,8 +93,8 @@ in
       repo = "ssh://jju2y3ar@jju2y3ar.repo.borgbase.com/./repo";
       # preHook writes the DB snapshot here; ProtectSystem=strict needs this.
       readWritePaths = [
-        "/mnt/raid/backups/paperless-db"
-        "/mnt/raid/backups/pocket-id-db"
+        "${backupDir}/paperless-db"
+        "${backupDir}/pocket-id-db"
       ];
       # Online backup API -> consistent snapshot under concurrent writes.
       # `.timeout` matters: celery beat can hold a write lock at 00:00 and
@@ -111,9 +104,9 @@ in
         ${pkgs.sqlite}/bin/sqlite3 \
           -cmd ".timeout 300000" \
           /mnt/raid/services/paperless/db.sqlite3 \
-          ".backup '/mnt/raid/backups/paperless-db/db.sqlite3.snapshot.tmp'"
-        mv /mnt/raid/backups/paperless-db/db.sqlite3.snapshot.tmp \
-          /mnt/raid/backups/paperless-db/db.sqlite3.snapshot
+          ".backup '${backupDir}/paperless-db/db.sqlite3.snapshot.tmp'"
+        mv ${backupDir}/paperless-db/db.sqlite3.snapshot.tmp \
+          ${backupDir}/paperless-db/db.sqlite3.snapshot
         # Pocket ID: same snapshot pattern, all DBs in its data dir.
         for db in /var/lib/pocket-id/*.db; do
           [ -e "$db" ] || continue
@@ -121,9 +114,9 @@ in
           ${pkgs.sqlite}/bin/sqlite3 \
             -cmd ".timeout 300000" \
             "$db" \
-            ".backup '/mnt/raid/backups/pocket-id-db/$name.snapshot.tmp'"
-          mv "/mnt/raid/backups/pocket-id-db/$name.snapshot.tmp" \
-            "/mnt/raid/backups/pocket-id-db/$name.snapshot"
+            ".backup '${backupDir}/pocket-id-db/$name.snapshot.tmp'"
+          mv "${backupDir}/pocket-id-db/$name.snapshot.tmp" \
+            "${backupDir}/pocket-id-db/$name.snapshot"
         done
       '';
       environment = {
@@ -145,8 +138,8 @@ in
 
   # Snapshot dirs for the borg preHook dumps (run as the borg user).
   systemd.tmpfiles.rules = [
-    "d /mnt/raid/backups/paperless-db 0700 borg borg - -"
-    "d /mnt/raid/backups/pocket-id-db 0700 borg borg - -"
+    "d ${backupDir}/paperless-db 0700 borg borg - -"
+    "d ${backupDir}/pocket-id-db 0700 borg borg - -"
   ];
 
   # Grant CAP_DAC_READ_SEARCH to borg backup services

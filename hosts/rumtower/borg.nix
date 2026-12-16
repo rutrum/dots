@@ -6,25 +6,28 @@
   pkgs,
   ...
 }:
+let
+  # Where backup repos live on this host. The immich repo that rumnas
+  # pushes here sits under it.
+  backupDir = "/mnt/barracuda/backup";
+  # Repo root on rumnas (matches backupDir in hosts/rumnas/borg.nix).
+  # The rumtower->rumnas repo lives there.
+  rumnasBackupDir = "/mnt/raid/backups";
+in
 {
-  # Borg system user (same pattern as hosts/rumnas/borg.nix)
-  users = {
-    users.borg = {
-      isSystemUser = true;
-      group = "borg";
-      home = "/var/lib/borg";
-      createHome = true;
-      description = "Borg backup service account";
-    };
-    groups.borg = { };
-  };
+  imports = [ ../../modules/nixos/borg.nix ];
+
+  # rumnas's outgoing jobs (immich -> here) connect as borg@rumtower.
+  # This authorizes rumnas's borg account key, restricted to serving the
+  # immich repo so the key can't be used for anything else.
+  users.users.borg.openssh.authorizedKeys.keys = [
+    "command=\"borg serve --restrict-to-path ${backupDir}/immich\",restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC3f2My8g/daPUauoxNEayLRhhnOeAgl+/p4VN/Kd8Ri rutrum@rumnas"
+  ];
 
   services.borgbackup.jobs.rumtower-to-rumnas = {
     paths = [
       "/mnt/barracuda/notes"
       "/mnt/barracuda/obs"
-      "/mnt/barracuda/projects"
-      "/mnt/barracuda/school"
       # Possibly a stale twin of /mnt/raid/services/paperless.
       "/mnt/barracuda/paperless"
       "/mnt/barracuda/calibre"
@@ -33,9 +36,6 @@
       "/mnt/barracuda/misc"
       "/mnt/barracuda/beets.db"
       "/mnt/barracuda/data"
-      "/mnt/barracuda/home_media/dads_findings"
-      "/mnt/barracuda/minecraft_worlds"
-      "/mnt/barracuda/system_exports"
       "/home/rutrum/recovered-data"
       # 58G; rumnas also has daves_items (25G) -- canonical copy undecided.
       "/home/rutrum/Dave's Items 2020-04-11 ALL"
@@ -66,7 +66,7 @@
     startAt = "daily";
     user = "borg";
     doInit = true;
-    repo = "ssh://borg@rumnas/mnt/raid/backups/rumtower";
+    repo = "ssh://borg@rumnas${rumnasBackupDir}/rumtower";
     # Unencrypted like the immich repo (rumnas -> rumtower): LAN-only data
     # on the raid array. The offsite tier stays encrypted.
     encryption.mode = "none";

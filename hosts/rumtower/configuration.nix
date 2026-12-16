@@ -21,7 +21,7 @@
     ./local-ai.nix
 
     ./storage.nix
-    ./backup.nix
+    ./borg.nix
 
     inputs.self.nixosModules.gaming
     inputs.self.nixosModules.controller
@@ -77,7 +77,10 @@
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";
-        AllowUsers = [ "rutrum" ];
+        AllowUsers = [
+          "rutrum"
+          "borg"
+        ];
       };
     };
 
