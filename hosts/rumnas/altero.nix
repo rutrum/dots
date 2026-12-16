@@ -4,10 +4,14 @@
   ...
 }:
 let
-  dataDir = "/mnt/raid/homes/rutrum/altero";
+  # /mnt/raid/services has a root-owned parent, so systemd-tmpfiles can safely
+  # create dirs owned by the container UID here (under rutrum's home it would
+  # refuse with "unsafe path transition" and the bind mount would fail).
+  dataDir = "/mnt/raid/services/altero";
 in
 {
-  services.caddyProxy.services.altero.port = 8000;
+  # port 8000 is taken by paperless
+  services.caddyProxy.services.altero.port = 8010;
 
   systemd.services = inputs.self.lib.mkPodmanNetwork config "altero";
 
@@ -29,7 +33,8 @@ in
 
   virtualisation.oci-containers.containers.altero = {
     image = "ghcr.io/eseifert/altero:1.0.0-rc.5";
-    ports = [ "127.0.0.1:8000:8000" ]; # loopback-only: Caddy proxies to it
+    # host port 8010 -> container port 8000; loopback-only: Caddy proxies to it
+    ports = [ "127.0.0.1:8010:8000" ];
     volumes = [ "${dataDir}/data:/data" ];
     environment = {
       ALTERO_PUBLIC_URL = "https://altero.internal.rutrum.net";
